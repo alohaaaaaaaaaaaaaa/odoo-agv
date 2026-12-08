@@ -1,0 +1,31 @@
+{
+    "name": "搬运",
+    "summary": "把 Odoo 的单据交给车辆搬运，搬完把库存更新回去",
+    "version": "20.0.3.6.0",
+    "category": "Inventory/Inventory",
+    "license": "LGPL-3",
+    "depends": ["stock", "bus"],
+    "data": [
+        "security/odoo_agv_groups.xml",
+        "security/ir.access.csv",
+        "data/ir_cron.xml",
+        "views/agv_task_views.xml",
+        "views/agv_exception_views.xml",
+        "views/agv_location_map_views.xml",
+        "views/stock_picking_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "odoo_agv/static/src/agv.scss",
+            "odoo_agv/static/src/dashboard/dashboard.js",
+            "odoo_agv/static/src/settings/settings.js",
+            "odoo_agv/static/src/lists/lists.js",
+            "odoo_agv/static/src/map/rcs_fields.js",
+            "odoo_agv/static/src/task/kanban_keyboard.js",
+        ],
+    },
+    "application": True,
+    "installable": True,
+}

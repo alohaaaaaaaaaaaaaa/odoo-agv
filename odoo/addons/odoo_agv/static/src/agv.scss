@@ -1,0 +1,1043 @@
+// 搬运 · 界面样式
+// 原则：表面保持安静的中性色；颜色只表示状态，并与 RCS-Web 一致
+//（执行中=蓝、完成=绿、需要处理=琥珀、停止=灰）。所有规则都限定在本插件的
+// 容器里，不影响 Odoo 其他模块。
+
+$agv-text: #151a21;
+$agv-text-2: #4a5361;
+$agv-muted: #6b7480;
+$agv-faint: #9aa1ab;
+$agv-line: rgba(17, 24, 39, 0.08);
+$agv-line-strong: rgba(17, 24, 39, 0.14);
+$agv-surface: #ffffff;
+$agv-surface-2: #f5f6f8;
+$agv-run: #2563eb;
+$agv-run-soft: #eef3fe;
+$agv-ok: #15803d;
+$agv-ok-soft: #ecf7f0;
+$agv-warn: #b45309;
+$agv-warn-soft: #fdf4e7;
+$agv-bad: #c2312f;
+$agv-bad-soft: #fcefee;
+$agv-off: #8b94a1;
+$agv-radius: 12px;
+$agv-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+$agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin agv-tone($fg, $bg) {
+    color: $fg;
+    background: $bg;
+}
+
+// ---- 状态 -------------------------------------------------------------
+
+%agv-state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    @include agv-tone($agv-text-2, $agv-surface-2);
+
+    &::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.s-created, &.s-dispatched, &.s-transporting, &.s-confirmed, &.s-posting, &.s-retrying { @include agv-tone($agv-run, $agv-run-soft); }
+    &.s-posted { @include agv-tone($agv-ok, $agv-ok-soft); }
+    &.s-exception { @include agv-tone($agv-warn, $agv-warn-soft); }
+    &.s-cancelled, &.s-compensated { @include agv-tone($agv-muted, $agv-surface-2); }
+}
+
+.agv-arrow {
+    flex: none;
+    display: inline-block;
+    width: 14px;
+    height: 1.5px;
+    margin: 0 2px;
+    background: $agv-faint;
+    position: relative;
+    vertical-align: middle;
+
+    &::after {
+        content: "";
+        position: absolute;
+        right: -1px;
+        top: -3px;
+        width: 7px;
+        height: 7px;
+        border-top: 1.5px solid $agv-faint;
+        border-right: 1.5px solid $agv-faint;
+        transform: rotate(45deg);
+    }
+
+    &.is-big { width: 24px; }
+}
+
+// ---- 今天 -------------------------------------------------------------
+
+.agv-dashboard {
+    height: 100%;
+    overflow-y: auto;
+    background: $agv-surface-2;
+    color: $agv-text;
+    padding: 28px 32px 48px;
+
+    > * {
+        max-width: 1040px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    button { font: inherit; }
+
+    .agv-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+        p { margin: 4px 0 0; color: $agv-muted; font-size: 14px; }
+    }
+
+    .agv-head-side { display: flex; align-items: center; gap: 12px; }
+
+    .agv-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: $agv-text-2;
+
+        .agv-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22a05a;
+            box-shadow: 0 0 0 3px rgba(34, 160, 90, 0.16);
+        }
+
+        &.is-off .agv-live-dot { background: $agv-warn; box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.16); }
+    }
+
+    .agv-icon-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+    }
+
+    .agv-spin { animation: agv-spin 0.8s linear infinite; }
+
+    // 一句话横幅
+    .agv-banner {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        border: none;
+        border-radius: $agv-radius;
+        text-align: left;
+        cursor: pointer;
+        transition: filter 0.15s $agv-ease;
+
+        &:hover { filter: brightness(0.98); }
+        &.is-warn { @include agv-tone($agv-warn, $agv-warn-soft); }
+        &.is-bad { @include agv-tone($agv-bad, $agv-bad-soft); }
+        &.is-info { @include agv-tone($agv-run, $agv-run-soft); }
+        &.skeleton { min-height: 56px; background: $agv-surface; cursor: default; }
+
+        .agv-banner-icon {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 17px;
+        }
+
+        .agv-banner-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+
+            b { font-size: 14.5px; font-weight: 600; }
+            span { font-size: 13px; opacity: 0.85; }
+        }
+
+        .agv-banner-go { flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    }
+
+    // 三个数字放在一张卡里
+    .agv-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        background: $agv-surface;
+        border: 1px solid $agv-line;
+        border-radius: $agv-radius + 2;
+        box-shadow: $agv-shadow;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .agv-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px 22px;
+        border: none;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.15s $agv-ease;
+
+        & + .agv-stat { border-left: 1px solid $agv-line; }
+        &:hover { background: #fafbfc; }
+
+        .agv-stat-label { font-size: 13px; color: $agv-muted; }
+        strong { font-size: 32px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+        strong.is-zero { color: #c3c8cf; }
+        &.is-bad strong:not(.is-zero) { color: $agv-warn; }
+    }
+
+    .agv-panel {
+        background: $agv-surface;
+        border: 1px solid $agv-line;
+        border-radius: $agv-radius + 2;
+        box-shadow: $agv-shadow;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .agv-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid $agv-line;
+
+        h2 { margin: 0; font-size: 14px; font-weight: 600; color: $agv-text; }
+    }
+
+    .agv-panel-note { font-size: 13px; color: $agv-muted; }
+    .agv-panel-actions { display: flex; align-items: center; gap: 16px; }
+    .agv-link:disabled { color: $agv-muted; cursor: default; text-decoration: none; }
+
+    .agv-link {
+        border: none;
+        background: none;
+        padding: 0;
+        color: $agv-run;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover { text-decoration: underline; text-underline-offset: 3px; }
+    }
+
+    .agv-attention { border-color: rgba(180, 83, 9, 0.22); }
+
+    .agv-row {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1.4fr) minmax(0, 1fr) auto 64px;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 20px;
+        border: none;
+        border-top: 1px solid $agv-line;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.15s $agv-ease;
+
+        &:first-of-type { border-top: none; }
+        &:hover { background: #fafbfc; }
+    }
+
+    .agv-attention .agv-row { grid-template-columns: 10px minmax(0, 1fr) auto 16px; }
+
+    .agv-row-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $agv-off;
+
+        &.s-created, &.s-dispatched, &.s-transporting, &.s-confirmed, &.s-posting, &.s-retrying { background: $agv-run; }
+        &.s-posted { background: #22a05a; }
+        &.s-exception, &.is-bad { background: $agv-warn; }
+    }
+
+    .agv-row-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+
+        b { font-size: 14px; font-weight: 500; }
+        span { font-size: 12.5px; color: $agv-muted; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+
+    .agv-row-goods { font-size: 13px; color: $agv-text-2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .agv-row-state { @extend %agv-state-pill; }
+    .agv-row-side { font-size: 12.5px; color: $agv-muted; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .agv-row-chev { color: $agv-faint; }
+
+    .agv-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 40px 24px;
+        text-align: center;
+        color: $agv-muted;
+        font-size: 13px;
+
+        i { font-size: 26px; color: $agv-faint; margin-bottom: 4px; }
+        b { font-size: 14px; font-weight: 500; color: $agv-text; }
+    }
+
+
+
+
+    .skel {
+        display: inline-block;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #eef0f3 25%, #f6f7f9 50%, #eef0f3 75%);
+        background-size: 200% 100%;
+        animation: agv-shimmer 1.2s ease-in-out infinite;
+    }
+    .skel-line { width: 50%; height: 14px; }
+    .skel-num { width: 48px; height: 30px; margin: 22px; }
+
+    @media (max-width: 760px) {
+        padding: 16px 12px 32px;
+
+        .agv-head h1 { font-size: 24px; }
+        .agv-stat { padding: 14px; strong { font-size: 26px; } }
+        .agv-row { grid-template-columns: 10px minmax(0, 1fr) auto; row-gap: 4px; }
+        .agv-row-goods, .agv-row-state { display: none; }
+        .agv-banner .agv-banner-go { display: none; }
+    }
+}
+
+@keyframes agv-spin { to { transform: rotate(360deg); } }
+@keyframes agv-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+// ---- 卡片 -------------------------------------------------------------
+
+.agv-kanban {
+    .o_kanban_renderer {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+        padding: 16px !important;
+        align-content: start;
+    }
+    .o_kanban_ghost { display: none; }
+
+    .o_kanban_record {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid $agv-line !important;
+        border-radius: $agv-radius !important;
+        background: $agv-surface;
+        box-shadow: $agv-shadow;
+        transition: border-color 0.15s $agv-ease, box-shadow 0.15s $agv-ease;
+
+        &:hover { border-color: $agv-line-strong !important; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07); }
+        &:focus-visible { outline: 2px solid $agv-run; outline-offset: 2px; }
+    }
+
+    .agv-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
+        color: $agv-text;
+    }
+
+    .agv-card.s-exception { box-shadow: inset 3px 0 0 $agv-warn; border-radius: $agv-radius; }
+
+    .agv-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .agv-card-ref { font-size: 14.5px; font-weight: 600; }
+    .agv-state { @extend %agv-state-pill; }
+
+    .agv-card-route {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 14px;
+
+        .agv-place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: $agv-text-2; }
+        .agv-place.is-end { color: $agv-text; font-weight: 500; }
+    }
+
+    .agv-card-goods { font-size: 13px; color: $agv-muted; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .agv-card-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 10px;
+        border-top: 1px solid $agv-line;
+        font-size: 12.5px;
+        color: $agv-muted;
+    }
+    .agv-card-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .agv-card.s-exception .agv-card-status { color: $agv-warn; font-weight: 500; }
+    .agv-card-time { flex: none; font-variant-numeric: tabular-nums; }
+}
+
+// ---- 列表 -------------------------------------------------------------
+
+.agv-list {
+    .o_list_table {
+        thead th {
+            font-size: 12px;
+            font-weight: 500;
+            color: $agv-muted;
+            background: $agv-surface;
+        }
+        tbody td { padding-top: 11px; padding-bottom: 11px; vertical-align: middle; }
+        .badge { font-weight: 500; border-radius: 6px; padding: 4px 8px; }
+    }
+}
+
+// ---- 详情 -------------------------------------------------------------
+
+.agv-form {
+    .o_form_sheet_bg { background: $agv-surface-2; }
+
+    .o_form_sheet {
+        max-width: 720px;
+        margin: 24px auto !important;
+        padding: 28px 32px !important;
+        border: 1px solid $agv-line !important;
+        border-radius: $agv-radius + 4 !important;
+        box-shadow: $agv-shadow;
+    }
+
+    .agv-hero {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .agv-hero-text { min-width: 0; }
+    .agv-hero-ref { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: $agv-text; }
+
+    .agv-hero-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 15px;
+        color: $agv-text-2;
+    }
+
+    .agv-hero-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex: none;
+
+        &[data-tone="ok"] { background: #22a05a; }
+        &[data-tone="bad"] { background: $agv-warn; }
+        &[data-tone="run"] { background: $agv-run; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+        &[data-tone="off"] { background: $agv-off; }
+    }
+
+    .agv-hero-actions { display: flex; gap: 8px; flex: none; }
+
+    .agv-callout {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+        border-radius: $agv-radius;
+
+        &.is-bad { @include agv-tone($agv-warn, $agv-warn-soft); }
+        &.is-info {
+            @include agv-tone($agv-run, $agv-run-soft);
+            .agv-callout-text span { color: #33507f; }
+        }
+    }
+    .agv-callout-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+
+        b { font-size: 14.5px; font-weight: 600; }
+        span { font-size: 13.5px; line-height: 1.55; color: #7a4a14; }
+    }
+    .agv-callout-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }
+
+    // 进度条：五步
+    .agv-stepper {
+        display: flex;
+        margin: 4px 0 24px;
+
+        .agv-step {
+            position: relative;
+            flex: 1;
+            padding-top: 22px;
+            text-align: center;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 6px;
+                left: -50%;
+                right: 50%;
+                height: 2px;
+                background: #e6e9ee;
+            }
+            &:first-child::before { display: none; }
+        }
+
+        .agv-step-dot {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: $agv-surface;
+            border: 2px solid #d3d7dd;
+            z-index: 1;
+        }
+
+        .agv-step-label { font-size: 12px; color: $agv-faint; }
+
+        .is-done {
+            &::before { background: #22a05a; }
+            .agv-step-dot { background: #22a05a; border-color: #22a05a; }
+            .agv-step-label { color: $agv-text-2; }
+        }
+
+        .is-current {
+            &::before { background: linear-gradient(90deg, #22a05a, $agv-run); }
+            .agv-step-dot { border-color: $agv-run; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16); }
+            .agv-step-label { color: $agv-text; font-weight: 500; }
+
+            &.is-bad {
+                &::before { background: linear-gradient(90deg, #22a05a, $agv-warn); }
+                .agv-step-dot { border-color: $agv-warn; background: $agv-warn-soft; box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.14); }
+                .agv-step-label { color: $agv-warn; }
+            }
+        }
+
+        &.is-stopped .agv-step { opacity: 0.55; }
+    }
+
+    .agv-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border: 1px solid $agv-line;
+        border-radius: $agv-radius;
+        overflow: hidden;
+    }
+
+    .agv-fact {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 16px;
+        border-top: 1px solid $agv-line;
+        min-width: 0;
+
+        &:nth-child(-n + 2) { border-top: none; }
+        &:nth-child(even):not(.is-wide) { border-left: 1px solid $agv-line; }
+        &.is-wide { grid-column: span 2; }
+        &.is-wide ~ .agv-fact:nth-child(even) { border-left: none; }
+        &.is-wide ~ .agv-fact:nth-child(odd) { border-left: 1px solid $agv-line; }
+        &.is-wide + .agv-fact { border-top: 1px solid $agv-line; }
+
+        b { font-size: 14px; font-weight: 500; color: $agv-text; overflow-wrap: anywhere; }
+        .o_field_empty { color: $agv-faint; }
+    }
+
+    .agv-fact-label { font-size: 12px; color: $agv-muted; }
+    .agv-fact-empty { font-size: 14px; color: $agv-faint; }
+
+    .agv-route-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        color: $agv-text;
+    }
+
+    .agv-section-title { margin: 28px 0 12px; font-size: 14px; font-weight: 600; color: $agv-text; }
+
+    // 经过：竖向时间线，最新在上
+    .agv-timeline { padding-left: 4px; }
+
+    .agv-tl-item {
+        position: relative;
+        padding: 0 0 18px 24px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 14px;
+            bottom: 0;
+            width: 2px;
+            background: #eceef1;
+        }
+        &:last-child { padding-bottom: 0; &::before { display: none; } }
+    }
+
+    .agv-tl-dot {
+        position: absolute;
+        left: 0;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: $agv-surface;
+        border: 2px solid #d3d7dd;
+    }
+
+    .agv-tl-head { display: flex; align-items: baseline; gap: 10px; }
+    .agv-tl-state { font-size: 14px; font-weight: 500; color: $agv-text-2; }
+    .agv-tl-who { font-size: 12.5px; color: $agv-muted; }
+    .agv-tl-time { margin-left: auto; font-size: 12.5px; color: $agv-faint; font-variant-numeric: tabular-nums; }
+    .agv-tl-note { margin-top: 2px; font-size: 13px; color: $agv-muted; line-height: 1.55; overflow-wrap: anywhere; }
+
+    .is-current .agv-tl-dot { border-color: $agv-run; }
+    .is-current .agv-tl-state { color: $agv-text; }
+    .is-ok .agv-tl-dot { border-color: #22a05a; background: #22a05a; }
+    .is-bad .agv-tl-dot { border-color: $agv-warn; background: $agv-warn-soft; }
+    .is-bad .agv-tl-state { color: $agv-warn; }
+
+    .agv-form-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid $agv-line;
+    }
+
+    .agv-tech {
+        font-size: 13px;
+        color: $agv-muted;
+
+        summary { cursor: pointer; user-select: none; }
+        summary:hover { color: $agv-text-2; }
+    }
+
+    .agv-tech-grid {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr);
+        gap: 6px 14px;
+        margin-top: 10px;
+        font-size: 12.5px;
+
+        > span { color: $agv-faint; }
+        .o_field_widget { font-family: SFMono-Regular, Menlo, monospace; color: $agv-text-2; overflow-wrap: anywhere; }
+    }
+
+    .agv-danger-link { color: $agv-bad !important; font-weight: 500; text-decoration: none; padding: 0 !important; }
+    .agv-danger-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .agv-hint { font-size: 13px; color: $agv-muted; }
+
+    // 库位对照
+    &.agv-map-form .o_form_sheet { max-width: 640px; }
+    .agv-form-lead { margin: 0 0 18px; font-size: 14px; color: $agv-text-2; }
+
+    .agv-map-pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: end;
+        gap: 14px;
+        margin-bottom: 18px;
+
+        .agv-arrow { margin-bottom: 14px; }
+    }
+    .agv-map-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+    .agv-map-ops {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 16px;
+        border-radius: $agv-radius;
+        background: $agv-surface-2;
+    }
+    .agv-map-op { display: flex; flex-direction: column; gap: 6px; }
+
+    .agv-field-warn { margin-top: 4px; font-size: 12px; color: $agv-warn; }
+
+    @media (max-width: 760px) {
+        .o_form_sheet { margin: 0 !important; padding: 18px 16px !important; border-radius: 0 !important; }
+        .agv-hero { flex-direction: column; }
+        .agv-callout { flex-direction: column; align-items: stretch; }
+        .agv-facts { grid-template-columns: 1fr; }
+        .agv-fact { border-left: none !important; border-top: 1px solid $agv-line !important; &:first-child { border-top: none !important; } &.is-wide { grid-column: auto; } }
+        .agv-map-pair, .agv-map-ops { grid-template-columns: 1fr; }
+        .agv-map-pair .agv-arrow { display: none; }
+    }
+}
+
+// ---- 设置：分组列表，改了就存 -------------------------------------------
+
+.agv-settings {
+    height: 100%;
+    overflow-y: auto;
+    background: $agv-surface-2;
+    color: $agv-text;
+    padding: 28px 16px 64px;
+
+    .agv-set-inner { max-width: 600px; margin: 0 auto; }
+    button, input { font: inherit; }
+
+    .agv-set-head h1 { margin: 0 0 20px; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+
+    .agv-set-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        margin-bottom: 28px;
+        background: $agv-surface;
+        border-radius: $agv-radius;
+
+        .agv-set-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: $agv-off; }
+        &[data-tone="ok"] .agv-set-dot { background: #22a05a; }
+        &[data-tone="bad"] .agv-set-dot { background: $agv-warn; }
+    }
+    .agv-set-status-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 14px;
+
+        b { font-weight: 500; }
+        span { color: $agv-muted; font-size: 13px; }
+    }
+
+    .agv-set-label {
+        margin: 0 0 6px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        color: $agv-muted;
+    }
+
+    .agv-set-group {
+        background: $agv-surface;
+        border-radius: $agv-radius;
+        overflow: hidden;
+    }
+
+    .agv-set-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        min-height: 46px;
+        margin: 0;
+        padding: 0 16px;
+        border: none;
+        background: none;
+        font-size: 14px;
+        font-weight: 400;
+        color: $agv-text;
+        text-align: left;
+        cursor: default;
+        position: relative;
+
+        & + .agv-set-row::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 0;
+            border-top: 1px solid $agv-line;
+        }
+
+        &:not(.is-two) > span:first-child { flex: none; width: 112px; }
+
+        input:not([type="checkbox"]) {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            border: none;
+            outline: none;
+            background: none;
+            text-align: right;
+            color: $agv-text-2;
+
+            &::placeholder { color: $agv-faint; }
+            &:focus { color: $agv-text; }
+        }
+
+        &.is-link {
+            cursor: pointer;
+            &:not(.is-two) > span:first-child { flex: 1; width: auto; }
+            .oi { color: $agv-faint; font-size: 13px; }
+            &:hover { background: rgba(17, 24, 39, 0.025); }
+        }
+    }
+
+    .agv-set-code {
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+        font-size: 12.5px;
+        color: $agv-text-2;
+        background: none;
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+    .agv-inline { font-size: inherit; margin-left: 4px; }
+    .agv-set-foot code { font-size: 12px; }
+
+    .agv-set-select {
+        margin-left: auto;
+        border: none;
+        background: none;
+        color: $agv-text-2;
+        font-size: 14px;
+        text-align: right;
+        cursor: pointer;
+        padding-right: 2px;
+        &:focus { outline: none; color: $agv-text; }
+    }
+
+    .agv-switch {
+        appearance: none;
+        margin-left: auto;
+        flex: none;
+        width: 42px;
+        height: 26px;
+        border-radius: 13px;
+        background: #e3e5e8;
+        position: relative;
+        cursor: pointer;
+        transition: background 0.2s $agv-ease;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+            transition: transform 0.2s $agv-ease;
+        }
+
+        &:checked { background: #22a05a; }
+        &:checked::after { transform: translateX(16px); }
+        &:focus-visible { outline: 2px solid $agv-run; outline-offset: 2px; }
+    }
+
+    .agv-set-foot {
+        margin: 8px 16px 28px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: $agv-muted;
+    }
+
+    .agv-link {
+        border: none;
+        background: none;
+        padding: 0;
+        color: $agv-run;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        &:disabled { color: $agv-faint; cursor: default; }
+    }
+
+    // 列表页：两行一项
+    .agv-page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+
+        h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+    }
+    .agv-set-group + .agv-set-label { margin-top: 24px; }
+
+    .agv-set-row.is-two {
+        min-height: 60px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        gap: 12px;
+    }
+    .agv-two {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        b, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        b { font-size: 14px; font-weight: 500; color: $agv-text; }
+        small { font-size: 13px; color: $agv-muted; }
+        small.is-open { color: $agv-warn; }
+    }
+    .agv-sep { margin: 0 6px; color: $agv-faint; }
+    .agv-row-side { flex: none; font-size: 13px; color: $agv-muted; font-variant-numeric: tabular-nums; }
+    .agv-row-act { flex: none; font-size: 13px; font-weight: 500; color: $agv-run; }
+    .agv-row-dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $agv-off;
+        &.is-bad { background: $agv-warn; }
+        &.is-ok { background: #22a05a; }
+    }
+
+    .agv-seg {
+        display: inline-flex;
+        padding: 2px;
+        border-radius: 9px;
+        background: rgba(17, 24, 39, 0.06);
+
+        button {
+            border: none;
+            background: none;
+            padding: 5px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            color: $agv-text-2;
+            cursor: pointer;
+
+            &.is-on { background: $agv-surface; color: $agv-text; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+        }
+    }
+
+    // 库位对照：左边库位，右边站点，像设置里的「名称 …… 值」
+    .agv-map-cols {
+        display: flex;
+        justify-content: space-between;
+        margin-right: 40px;
+    }
+    .agv-map-row { gap: 16px; }
+    .agv-map-station {
+        flex: none;
+        max-width: 45%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+        color: $agv-text-2;
+    }
+    .agv-map-note { color: $agv-warn; }
+    .agv-set-row.agv-add-row {
+        color: $agv-run;
+        font-weight: 500;
+        > span:first-child { flex: 1; width: auto; }
+    }
+
+    .agv-page-more { display: block; margin: 4px auto 0; padding: 8px; }
+
+    .agv-page-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 72px 16px;
+        text-align: center;
+
+        b { font-size: 17px; font-weight: 600; }
+        span { font-size: 14px; color: $agv-muted; max-width: 360px; }
+        .btn { margin-top: 12px; border-radius: 9px; }
+    }
+
+    .agv-set-saved {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translate(-50%, 8px);
+        margin: 0;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(21, 26, 33, 0.86);
+        color: #fff;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s $agv-ease;
+
+        &.is-on { opacity: 1; transform: translate(-50%, 0); }
+    }
+}
+
+// ---- 库位对照：弹出的编辑面板 --------------------------------------------
+
+.modal:has(.agv-map-sheet) .modal-dialog { max-width: 520px; }
+.modal:has(.agv-map-sheet) .modal-body { background: $agv-surface-2; }
+
+.modal .agv-map-sheet {
+    .o_form_sheet_bg { background: $agv-surface-2; padding: 0 0 8px; }
+    .o_form_sheet { border: none !important; box-shadow: none !important; background: none !important; padding: 8px 8px 0 !important; margin: 0 !important; }
+
+    .agv-set-group { background: $agv-surface; border-radius: $agv-radius; }
+    .agv-set-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 48px;
+        padding: 4px 16px;
+        position: relative;
+        & + .agv-set-row::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 0;
+            border-top: 1px solid $agv-line;
+        }
+        > .agv-set-key { flex: none; width: 104px; font-size: 14px; color: $agv-text; }
+        > .o_field_widget, > .agv-set-val { flex: 1; min-width: 0; }
+        .o_input, .agv-select-toggle { border: none !important; background: none !important; box-shadow: none !important; text-align: right; justify-content: flex-end; }
+        .o_field_many2one_selection, .o_input_dropdown { width: 100%; }
+    }
+    .agv-set-label { margin: 18px 0 6px 16px; font-size: 12px; font-weight: 500; color: $agv-muted; }
+    .agv-set-foot { margin: 8px 16px 0; font-size: 12.5px; line-height: 1.55; color: $agv-muted; }
+}

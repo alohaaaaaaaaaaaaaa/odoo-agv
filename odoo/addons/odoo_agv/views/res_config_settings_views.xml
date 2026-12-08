@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 设置页是一个小页面（static/src/settings），改了就保存，不用 Odoo 通用的设置表单 -->
+    <record id="action_agv_settings_page" model="ir.actions.client">
+        <field name="name">设置</field>
+        <field name="tag">odoo_agv.settings</field>
+    </record>
+    <!-- 旧链接 -->
+    <record id="action_agv_settings" model="ir.actions.act_url">
+        <field name="name">设置</field>
+        <field name="url">/odoo/action-odoo_agv.action_agv_settings_page</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_agv_connection" model="ir.actions.act_url">
+        <field name="name">设置</field>
+        <field name="url">/odoo/action-odoo_agv.action_agv_settings_page</field>
+        <field name="target">self</field>
+    </record>
+</odoo>

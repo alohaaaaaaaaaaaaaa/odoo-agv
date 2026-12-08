@@ -1,0 +1,18 @@
+# env
+docker/.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+
+# node
+node_modules/
+dist/
+
+# misc
+.DS_Store
+*.log
+
+# local caches (openTCS distribution, source checkout)
+.cache/

@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_agv_task_user,agv.task user,agv.task,odoo_agv.group_agv_user,crud,
+access_agv_event_user,agv.task.event user,agv.task.event,odoo_agv.group_agv_user,r,
+access_agv_exception_user,agv.exception user,agv.exception,odoo_agv.group_agv_user,crud,
+access_agv_map_user,agv.location.map read,agv.location.map,odoo_agv.group_agv_user,r,
+access_agv_map_manager,agv.location.map write,agv.location.map,odoo_agv.group_agv_manager,crud,

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 点「搬运」就是首页；不再单独放一个「今天」菜单 -->
+    <menuitem id="menu_agv_root" name="搬运" sequence="60" web_icon="odoo_agv,static/description/icon.png"
+              action="action_agv_dashboard"/>
+
+    <menuitem id="menu_agv_exceptions" name="需要处理" parent="menu_agv_root"
+              action="action_agv_task_attention" sequence="20"/>
+    <menuitem id="menu_agv_tasks" name="搬运单" parent="menu_agv_root"
+              action="action_agv_task_all" sequence="30"/>
+
+    <!-- 设置是一页：连接、自动化，库位对照和处理记录从这页进入 -->
+    <menuitem id="menu_agv_settings" name="设置" parent="menu_agv_root"
+              action="action_agv_settings_page" sequence="90" groups="odoo_agv.group_agv_manager"/>
+</odoo>

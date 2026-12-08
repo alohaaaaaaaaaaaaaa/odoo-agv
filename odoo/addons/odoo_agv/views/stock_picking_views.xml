@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 仓库人员从库存单据出发：一眼看到这单的搬运进度，一点就到搬运单。 -->
+    <record id="view_picking_form_agv" model="ir.ui.view">
+        <field name="name">stock.picking.form.agv</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_agv_tasks" type="object"
+                        class="oe_stat_button" icon="fa-truck" invisible="agv_task_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="agv_task_state_label" readonly="1" nolabel="1"/></span>
+                        <span class="o_stat_text">搬运</span>
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
