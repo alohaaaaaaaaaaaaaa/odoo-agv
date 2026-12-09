@@ -175,8 +175,9 @@ Port 8070 open in the cloud firewall
 The installer starts Odoo, PostgreSQL and this addon only; it does not start or modify RCS-Web.
 
 ```bash
-./deploy/install.sh         # clean install
-./deploy/install.sh --demo  # with demo data
+./deploy/install.sh                         # clean install
+./deploy/install.sh --demo                  # English demo
+DEMO_LANG=zh_CN ./deploy/install.sh --demo  # Chinese demo
 ```
 
 Default URL:

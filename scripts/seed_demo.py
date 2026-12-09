@@ -11,6 +11,7 @@ if lang != "en_US":
     env["res.lang"]._activate_lang(lang)
     env["ir.module.module"].search([("name", "=", "odoo_agv")])._update_translations([lang], overwrite=True)
 env.ref("base.user_admin").partner_id.lang = lang
+env.ref("base.user_admin").tour_enabled = False
 
 company = env.company
 company.write({"name": "AGV Demo"})

@@ -45,7 +45,7 @@ RCS_URL="${DEMO_RCS_URL:-http://host.docker.internal}"
 RCS_USER="${DEMO_RCS_USER:-admin}"
 RCS_PASSWORD="${DEMO_RCS_PASSWORD:-admin123}"
 RCS_SITE="${DEMO_RCS_SITE:-site-001}"
-LANG_CODE="${DEMO_LANG:-zh_CN}"
+LANG_CODE="${DEMO_LANG:-en_US}"
 ODOO_URL="${DEMO_ODOO_URL:-http://host.docker.internal:$PORT}"
 
 echo "[deploy] pulling images"
@@ -57,6 +57,10 @@ $COMPOSE up -d db
 echo "[deploy] initializing Odoo database"
 $COMPOSE run --rm -T odoo odoo \
   -d agv_demo -i odoo_agv --without-demo=all --stop-after-init
+
+echo "[deploy] disabling first-login tours"
+$COMPOSE run --rm -T odoo odoo shell -d agv_demo --stop-after-init \
+  < ../scripts/disable_tour.py
 
 if [ "$DEMO" -eq 1 ]; then
   echo "[deploy] loading demo data"

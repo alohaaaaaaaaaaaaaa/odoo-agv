@@ -176,8 +176,9 @@ Docker + Docker Compose v2
 部署脚本只启动 Odoo、PostgreSQL 和本插件，不会启动或修改 RCS-Web。
 
 ```bash
-./deploy/install.sh         # 干净安装
-./deploy/install.sh --demo  # 带演示数据
+./deploy/install.sh                         # 干净安装
+./deploy/install.sh --demo                  # 英文演示（默认）
+DEMO_LANG=zh_CN ./deploy/install.sh --demo  # 中文演示
 ```
 
 默认访问：
