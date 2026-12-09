@@ -162,33 +162,36 @@ Configure under “Transport → Settings”:
 | Inventory update failed | Stock wasn't updated | Retry; only the posting is retried, no second dispatch |
 | Picking changed | The change is shown | Follow the prompt |
 
-## 8. Local development
+## 8. One-command server deployment
 
-Prerequisites: Docker + Docker Compose v2.
+Prerequisites:
 
-```bash
-make up        # start Odoo 20 + PostgreSQL 16 at http://localhost:8069
-make test      # addon tests
-make smoke     # UI smoke test
-make upgrade   # upgrade the addon after model or XML changes
+```text
+Docker + Docker Compose v2
+RCS-Web already deployed
+Port 8070 open in the cloud firewall
 ```
 
-<details>
-<summary>Demo data</summary>
+The installer starts Odoo, PostgreSQL and this addon only; it does not start or modify RCS-Web.
 
 ```bash
-# Create a demo database (does not affect the development database)
-docker compose -f docker/compose.yaml run --rm -T odoo \
-  odoo -d agv_demo -i odoo_agv --without-demo=all --stop-after-init
-
-# Load demo data; use DEMO_LANG=zh_CN for a Chinese demo
-docker compose -f docker/compose.yaml run --rm -T -e DEMO_LANG=en_US odoo \
-  odoo shell -d agv_demo --stop-after-init < scripts/seed_demo.py
+./deploy/install.sh         # clean install
+./deploy/install.sh --demo  # with demo data
 ```
 
-The seed creates four transport tasks: transporting, completed, cancelled and needs attention, plus three draft pickings. The “needs attention” task comes from a real flow: the seed leaves one location unmapped, and dispatch resumes automatically once the mapping is fixed.
+Default URL:
 
-</details>
+```text
+http://<server-ip>:8070
+```
+
+Demo login:
+
+```text
+admin / admin
+```
+
+Odoo connects to your existing RCS-Web; enter its URL and credentials under “Transport → Settings”. The installer creates `deploy/.env` and persistent volumes.
 
 ## 9. Known limitations
 
@@ -207,7 +210,7 @@ odoo/addons/odoo_agv/   the addon (the folder delivered to customers)
   views/ static/        UI
   i18n/                 translations (zh_CN.po) and template (odoo_agv.pot)
   tests/                tests
-docker/                 local development environment
+deploy/                 server deployment (Odoo + PostgreSQL + addon)
 scripts/                demo seed, screenshots, smoke test
 ```
 

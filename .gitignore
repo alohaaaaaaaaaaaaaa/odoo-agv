@@ -16,3 +16,6 @@ dist/
 
 # local caches (openTCS distribution, source checkout)
 .cache/
+
+# server demo env (generated)
+deploy/.env

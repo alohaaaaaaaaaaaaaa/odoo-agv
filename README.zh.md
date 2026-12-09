@@ -163,33 +163,36 @@ Odoo 20
 | 库存更新失败   | 库存没更新成功 | 重试，只补过账，不再派车           |
 | 单据被改       | 写明改了什么   | 按提示处理                         |
 
-## 8. 本地开发
+## 8. 服务器一键部署
 
-前置条件：Docker + Docker Compose v2。
+前置条件：
 
-```bash
-make up        # 启动 Odoo 20 + PostgreSQL 16，http://localhost:8069
-make test      # 插件测试
-make smoke     # 页面冒烟测试
-make upgrade   # 改了模型或 XML 后升级模块
+```text
+Docker + Docker Compose v2
+已部署 RCS-Web
+云服务器放行 8070 端口
 ```
 
-<details>
-<summary>演示数据</summary>
+部署脚本只启动 Odoo、PostgreSQL 和本插件，不会启动或修改 RCS-Web。
 
 ```bash
-# 新建演示库（不影响开发库）
-docker compose -f docker/compose.yaml run --rm -T odoo \
-  odoo -d agv_demo -i odoo_agv --without-demo=all --stop-after-init
-
-# 写入演示数据；DEMO_LANG=en_US 是英文演示
-docker compose -f docker/compose.yaml run --rm -T -e DEMO_LANG=zh_CN odoo \
-  odoo shell -d agv_demo --stop-after-init < scripts/seed_demo.py
+./deploy/install.sh         # 干净安装
+./deploy/install.sh --demo  # 带演示数据
 ```
 
-种子会生成 4 张搬运单：搬运中、已完成、已取消、需要处理，另有 3 张草稿单据。「需要处理」那一张是真实流程产生的：种子故意留了一个库位没对照，补上后它会自动重新派车。
+默认访问：
 
-</details>
+```text
+http://<服务器IP>:8070
+```
+
+演示账号：
+
+```text
+admin / admin
+```
+
+Odoo 连接已有的 RCS-Web；在「搬运 → 设置」里填写地址和账号。脚本会生成 `deploy/.env` 和持久化数据卷。
 
 ## 9. 目录
 
@@ -201,9 +204,8 @@ odoo/addons/odoo_agv/   插件本体
   views/ static/        界面
   i18n/                 翻译（zh_CN.po）和模板（odoo_agv.pot）
   tests/                测试
-docker/                 本地开发环境
+deploy/                 服务器一键部署（Odoo + PostgreSQL + 插件）
 scripts/                演示种子、截图、冒烟测试
-docs/                   RCS-Web 订单通知接口说明
 ```
 
 LGPL-3.0 许可证（Copyright (C) 2026 Elton Pang）。全文见 [LICENSE](LICENSE)，所依据的 GPL-3.0 见 [COPYING](COPYING)。
