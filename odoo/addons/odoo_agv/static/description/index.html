@@ -1,0 +1,101 @@
+<section style="max-width:1000px;margin:0 auto;padding:48px 16px 24px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h1 style="margin:0 0 12px;font-size:36px;line-height:1.2;font-weight:700;text-align:center;">AGV transport inside Odoo</h1>
+    <p style="margin:0 auto 8px;max-width:680px;font-size:18px;line-height:1.6;color:#4a5361;text-align:center;">
+        Warehouse staff keep confirming stock transfers in Odoo. Once a transfer is ready, an AGV picks it up and delivers it, and stock is updated on its own.
+    </p>
+    <p style="margin:0 auto 32px;max-width:680px;font-size:15px;line-height:1.6;color:#6b7480;text-align:center;">
+        Keep your ERP and your stock process. No second system for warehouse staff to learn.
+    </p>
+    <img src="dashboard.png" alt="Transport home page" style="display:block;width:100%;max-width:1000px;border-radius:12px;border:1px solid #e3e6eb;box-shadow:0 8px 28px rgba(15,23,42,0.10);"/>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:24px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <div style="padding:18px 22px;border-radius:12px;background:#fdf4e7;border:1px solid #f1dcbc;">
+        <p style="margin:0 0 6px;font-size:16px;font-weight:600;color:#8a4a0b;">Before you install</p>
+        <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.7;color:#5c3a12;">
+            <li>This add-on needs <b>RCS-Web</b>, the AGV dispatch system it connects to. It is open source and runs on your own server: <a href="https://github.com/alohaaaaaaaaaaaaaa/RCS-Web" style="color:#2563eb;">github.com/alohaaaaaaaaaaaaaa/RCS-Web</a>.</li>
+            <li>Works on self-hosted Odoo and Odoo.sh. <b>Odoo Online is not supported</b>, because it doesn't allow third-party Python modules.</li>
+            <li>Try the full setup first in the live demo: Odoo at <a href="http://43.143.117.176:8070" style="color:#2563eb;">43.143.117.176:8070</a> (admin / admin), RCS-Web at <a href="http://43.143.117.176" style="color:#2563eb;">43.143.117.176</a> (admin / admin123).</li>
+        </ul>
+    </div>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 20px;font-size:26px;font-weight:700;text-align:center;">Before and after</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.5;">
+        <thead>
+            <tr style="background:#f4f6f9;">
+                <th style="padding:12px 14px;text-align:left;border-bottom:1px solid #e3e6eb;width:22%;">Step</th>
+                <th style="padding:12px 14px;text-align:left;border-bottom:1px solid #e3e6eb;width:39%;">Before</th>
+                <th style="padding:12px 14px;text-align:left;border-bottom:1px solid #e3e6eb;width:39%;">With odoo-agv</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;font-weight:600;">Create</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Create the transfer in Odoo</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Same</td></tr>
+            <tr><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;font-weight:600;">Dispatch</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Create the order again in the dispatch system</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">A vehicle is sent as soon as the transfer is Ready</td></tr>
+            <tr><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;font-weight:600;">Progress</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Switch to the dispatch system</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">A “Transport” button on the transfer shows it</td></tr>
+            <tr><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;font-weight:600;">Stock</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Go back to Odoo and validate by hand</td><td style="padding:12px 14px;border-bottom:1px solid #eef0f3;">Validated on delivery, exactly once</td></tr>
+            <tr><td style="padding:12px 14px;font-weight:600;">Problems</td><td style="padding:12px 14px;">Reconcile two systems</td><td style="padding:12px 14px;">One “Needs attention” list, each with the reason and the fix</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 8px;font-size:26px;font-weight:700;text-align:center;">Every task, from queue to stock</h2>
+    <p style="margin:0 auto 24px;max-width:680px;font-size:16px;line-height:1.6;color:#4a5361;text-align:center;">
+        Each transport task shows its vehicle, route, goods and five steps: Queued, Assigned, In transit, Delivered, Stock updated.
+    </p>
+    <img src="tasks.png" alt="Transport tasks" style="display:block;width:100%;border-radius:12px;border:1px solid #e3e6eb;margin-bottom:20px;"/>
+    <img src="task-detail.png" alt="A finished transport task" style="display:block;width:100%;border-radius:12px;border:1px solid #e3e6eb;"/>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 8px;font-size:26px;font-weight:700;text-align:center;">When something goes wrong, it says what to do</h2>
+    <p style="margin:0 auto 24px;max-width:680px;font-size:16px;line-height:1.6;color:#4a5361;text-align:center;">
+        Stuck tasks gather under “Needs attention” with a plain reason instead of a log. Most recover on their own once the cause is fixed; the rest take one click on Retry, and a vehicle is never sent twice.
+    </p>
+    <img src="exception-detail.png" alt="A stuck task with its reason and the next step" style="display:block;width:100%;border-radius:12px;border:1px solid #e3e6eb;"/>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 8px;font-size:26px;font-weight:700;text-align:center;">Map locations once</h2>
+    <p style="margin:0 auto 24px;max-width:680px;font-size:16px;line-height:1.6;color:#4a5361;text-align:center;">
+        Match each Odoo location to a station on the fleet map. Stations and load or unload actions are read live from the dispatch system, so you pick them from a list. Locations that tasks are waiting on come first.
+    </p>
+    <img src="mapping.png" alt="Location mapping" style="display:block;width:100%;border-radius:12px;border:1px solid #e3e6eb;"/>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 8px;font-size:26px;font-weight:700;text-align:center;">Set up in one page</h2>
+    <p style="margin:0 auto 24px;max-width:680px;font-size:16px;line-height:1.6;color:#4a5361;text-align:center;">
+        Dispatch system address and account, auto-dispatch, and status notifications. Changes save on their own and the connection is checked again right away.
+    </p>
+    <img src="settings.png" alt="Settings" style="display:block;width:100%;border-radius:12px;border:1px solid #e3e6eb;"/>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 20px;font-size:26px;font-weight:700;text-align:center;">Built to be safe with stock</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.55;">
+        <tbody>
+            <tr><td style="padding:14px;border-bottom:1px solid #eef0f3;width:32%;font-weight:600;vertical-align:top;">Each transfer is validated once</td><td style="padding:14px;border-bottom:1px solid #eef0f3;color:#4a5361;">Every task carries its own key, backed by a unique constraint on the transfer. Retries and repeated notifications can't post stock twice.</td></tr>
+            <tr><td style="padding:14px;border-bottom:1px solid #eef0f3;font-weight:600;vertical-align:top;">One failure stays one failure</td><td style="padding:14px;border-bottom:1px solid #eef0f3;color:#4a5361;">Each task is locked and rolled back on its own, so a problem with one transfer never undoes the others.</td></tr>
+            <tr><td style="padding:14px;border-bottom:1px solid #eef0f3;font-weight:600;vertical-align:top;">Changes in Inventory are respected</td><td style="padding:14px;border-bottom:1px solid #eef0f3;color:#4a5361;">Cancel a transfer and the vehicle is told to stop. Change its destination and you're asked to dispatch again. Validate it by hand and the task closes.</td></tr>
+            <tr><td style="padding:14px;border-bottom:1px solid #eef0f3;font-weight:600;vertical-align:top;">Fast, without polling every order</td><td style="padding:14px;border-bottom:1px solid #eef0f3;color:#4a5361;">With RCS-Web notifications set up, stock updates a second or two after delivery. Without them, everything still works with a check every minute.</td></tr>
+            <tr><td style="padding:14px;font-weight:600;vertical-align:top;">Nothing extra to run</td><td style="padding:14px;color:#4a5361;">No separate service and no extra database. All state lives in Odoo.</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section style="max-width:1000px;margin:0 auto;padding:32px 16px 48px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#151a21;">
+    <h2 style="margin:0 0 20px;font-size:26px;font-weight:700;text-align:center;">Get started</h2>
+    <ol style="margin:0 auto;max-width:720px;padding-left:22px;font-size:16px;line-height:1.8;color:#2b323c;">
+        <li>Install the add-on and open the <b>Transport</b> app.</li>
+        <li>In <b>Settings</b>, enter the RCS-Web address and an account that can create orders. “Connected · N vehicles” means it works.</li>
+        <li>In <b>Location mapping</b>, pick a station for each warehouse location you use.</li>
+        <li>Optional: copy the notification line from Settings into RCS-Web's <code>ORDER_WEBHOOKS</code> for near-instant stock updates.</li>
+        <li>Confirm a receipt, delivery or internal transfer. When it's Ready, a vehicle is on its way.</li>
+    </ol>
+    <p style="margin:28px auto 0;max-width:720px;font-size:15px;line-height:1.6;color:#6b7480;">
+        The interface follows each user's Odoo language and ships in English and Chinese. Inventory users can see and handle transport tasks; settings are limited to transport managers. Source, documentation and issues: <a href="https://github.com/alohaaaaaaaaaaaaaa/odoo-agv" style="color:#2563eb;">github.com/alohaaaaaaaaaaaaaa/odoo-agv</a>.
+    </p>
+</section>

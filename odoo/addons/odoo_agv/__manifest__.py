@@ -3,6 +3,12 @@
     "summary": "Send stock transfers to AGVs and update stock when they deliver",
     "version": "20.0.4.0.0",
     "category": "Inventory/Inventory",
+    "author": "Elton Pang",
+    "maintainer": "Elton Pang",
+    "website": "https://github.com/alohaaaaaaaaaaaaaa/odoo-agv",
+    "support": "pangguofeng2013@gmail.com",
+    "live_test_url": "http://43.143.117.176:8070",
+    "images": ["static/description/banner.png"],
     "license": "LGPL-3",
     "depends": ["stock", "bus"],
     "data": [
