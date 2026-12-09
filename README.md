@@ -8,6 +8,19 @@
 Customers only work in Odoo.  
 `odoo-agv` connects Odoo to the AGV dispatch layer ([RCS-Web](https://github.com/alohaaaaaaaaaaaaaa/RCS-Web)), which commands the vehicles. The business system does not need to understand VDA5050 or calculate routes.
 
+## Live demo
+
+```text
+Odoo: http://43.143.117.176:8070
+RCS-Web: http://43.143.117.176
+
+Odoo login: admin / admin
+RCS-Web login: admin / admin123
+```
+
+Odoo demo data resets daily at 04:05; RCS-Web resets at 04:00.  
+This is a public demo; do not enter real information.
+
 ## The complete workflow
 
 ```mermaid
@@ -194,14 +207,7 @@ admin / admin
 
 Odoo connects to your existing RCS-Web; enter its URL and credentials under “Transport → Settings”. The installer creates `deploy/.env` and persistent volumes.
 
-## 9. Known limitations
-
-- **Single site**: one addon connects to one RCS-Web site
-- **Odoo 20 only**: upgrading to a new major version requires regression testing
-- **Location mapping is required**: Odoo locations do not map to fleet stations automatically
-- **Use HTTPS in production**: create a dedicated dispatch account with order-only permissions
-
-## 10. Repository layout
+## 9. Repository layout
 
 ```text
 odoo/addons/odoo_agv/   the addon (the folder delivered to customers)

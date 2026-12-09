@@ -8,6 +8,19 @@
 客户日常只面对 Odoo。  
 `odoo-agv` 把 Odoo 接到 AGV 调度层（[RCS-Web](https://github.com/alohaaaaaaaaaaaaaa/RCS-Web)），调度层再指挥车辆。业务系统不需要知道 VDA5050，也不需要自己算路径。
 
+## 在线演示
+
+```text
+Odoo：http://43.143.117.176:8070
+RCS-Web：http://43.143.117.176
+
+Odoo 账号：admin / admin
+RCS-Web 账号：admin / admin123
+```
+
+Odoo 每天 04:05 恢复演示数据，RCS-Web 每天 04:00 恢复。  
+这是公开演示环境，请勿填写真实信息。
+
 ## 整套业务闭环方案
 
 ```mermaid

@@ -1,0 +1,9 @@
+[Unit]
+Description=Reset the odoo-agv demo every day
+
+[Timer]
+OnCalendar=*-*-* 04:05:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target
