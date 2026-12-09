@@ -32,7 +32,7 @@ services:
       USER: ${POSTGRES_USER:-odoo}
       PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
-      - ../odoo/addons:/mnt/extra-addons:ro
+      - ..:/mnt/extra-addons:ro
       - odoo-data:/var/lib/odoo
     ports:
       - "${ODOO_PORT:-8070}:8069"

@@ -156,7 +156,7 @@ Odoo 20
 
 安装：
 
-1. 把 `odoo/addons/odoo_agv` 文件夹放进 Odoo 的 `addons_path`
+1. 把 `odoo_agv` 文件夹放进 Odoo 的 `addons_path`
 2. 重启 Odoo → 应用 → 更新应用列表 → 搜索「搬运」→ 安装
 
 配置（在「搬运 → 设置」里）：
@@ -211,7 +211,7 @@ Odoo 连接已有的 RCS-Web；在「搬运 → 设置」里填写地址和账�
 ## 9. 目录
 
 ```text
-odoo/addons/odoo_agv/   插件本体
+odoo_agv/               插件本体
   models/               搬运单、库位对照、设置、过账
   services/             调度循环、RCS-Web 客户端
   controllers/          调度系统通知入口

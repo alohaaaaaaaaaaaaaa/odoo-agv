@@ -155,7 +155,7 @@ RCS-Web deployed with an account that can create orders
 
 Install:
 
-1. Put the `odoo/addons/odoo_agv` folder into Odoo’s `addons_path`
+1. Put the `odoo_agv` folder into Odoo’s `addons_path`
 2. Restart Odoo → Apps → Update Apps List → search for “Transport” → install
 
 Configure under “Transport → Settings”:
@@ -210,7 +210,7 @@ Odoo connects to your existing RCS-Web; enter its URL and credentials under “T
 ## 9. Repository layout
 
 ```text
-odoo/addons/odoo_agv/   the addon (the folder delivered to customers)
+odoo_agv/               the addon (the folder delivered to customers)
   models/               transport tasks, location mappings, settings, posting
   services/             dispatch loop, RCS-Web client
   controllers/          dispatch notification endpoint
