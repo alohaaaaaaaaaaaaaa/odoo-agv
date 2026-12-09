@@ -40,8 +40,6 @@ class TestPostAgvMove(TransactionCase):
                         0,
                         0,
                         {
-                            # stock.move.name does not exist in Odoo 20.
-                            # The UoM field is uom_id, not product_uom.
                             "product_id": self.product.id,
                             "product_uom_qty": qty,
                             "uom_id": self.product.uom_id.id,

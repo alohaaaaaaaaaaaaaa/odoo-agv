@@ -1,31 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 卡住的事都在搬运单上处理；这里只保留历史记录（谁、什么时候、怎么处理的）。 -->
     <record id="view_agv_exception_list" model="ir.ui.view">
         <field name="name">agv.exception.list</field>
         <field name="model">agv.exception</field>
         <field name="arch" type="xml">
-            <list string="处理记录" create="false" edit="false" class="agv-list"
+            <list string="Issue history" create="false" edit="false" class="agv-list"
                   action="action_open" type="object">
-                <field name="task_id" string="搬运单"/>
-                <field name="reason_label" string="原因"/>
-                <field name="detail" string="说明"/>
-                <field name="state" string="状态" widget="badge"
+                <field name="task_id" string="Transport tasks"/>
+                <field name="reason_label" string="Reason"/>
+                <field name="detail" string="Details"/>
+                <field name="state" string="Status" widget="badge"
                        decoration-warning="state == 'open'"
                        decoration-info="state == 'claimed'"
                        decoration-success="state == 'resolved'"/>
-                <field name="claimed_by" string="处理人" optional="show"/>
-                <field name="create_date" string="发生时间"/>
+                <field name="claimed_by" string="Handled by" optional="show"/>
+                <field name="create_date" string="Happened at"/>
             </list>
         </field>
     </record>
 
-    <!-- 兼容旧链接：打开即跳到对应搬运单 -->
     <record id="view_agv_exception_form" model="ir.ui.view">
         <field name="name">agv.exception.form</field>
         <field name="model">agv.exception</field>
         <field name="arch" type="xml">
-            <form string="处理记录" create="false" edit="false" class="agv-form">
+            <form string="Issue history" create="false" edit="false" class="agv-form">
                 <sheet>
                     <div class="agv-hero">
                         <div class="agv-hero-text">
@@ -33,14 +31,14 @@
                             <div class="agv-hero-status"><field name="detail" readonly="1" nolabel="1"/></div>
                         </div>
                         <div class="agv-hero-actions">
-                            <button name="action_open" type="object" string="打开搬运单" class="btn btn-primary"/>
+                            <button name="action_open" type="object" string="Open transport task" class="btn btn-primary"/>
                         </div>
                     </div>
                     <div class="agv-facts">
-                        <div class="agv-fact"><span class="agv-fact-label">搬运单</span><b><field name="task_id" readonly="1" nolabel="1"/></b></div>
-                        <div class="agv-fact"><span class="agv-fact-label">状态</span><b><field name="state" readonly="1" nolabel="1"/></b></div>
-                        <div class="agv-fact"><span class="agv-fact-label">处理人</span><b><field name="claimed_by" readonly="1" nolabel="1"/></b></div>
-                        <div class="agv-fact"><span class="agv-fact-label">解决时间</span><b><field name="resolved_at" readonly="1" nolabel="1"/></b></div>
+                        <div class="agv-fact"><span class="agv-fact-label">Transport tasks</span><b><field name="task_id" readonly="1" nolabel="1"/></b></div>
+                        <div class="agv-fact"><span class="agv-fact-label">Status</span><b><field name="state" readonly="1" nolabel="1"/></b></div>
+                        <div class="agv-fact"><span class="agv-fact-label">Handled by</span><b><field name="claimed_by" readonly="1" nolabel="1"/></b></div>
+                        <div class="agv-fact"><span class="agv-fact-label">Resolved at</span><b><field name="resolved_at" readonly="1" nolabel="1"/></b></div>
                     </div>
                 </sheet>
             </form>
@@ -53,40 +51,38 @@
         <field name="arch" type="xml">
             <search>
                 <field name="task_id"/>
-                <filter name="open" string="还没解决" domain="[('state','!=','resolved')]"/>
-                <filter name="resolved" string="已解决" domain="[('state','=','resolved')]"/>
+                <filter name="open" string="Not resolved" domain="[('state','!=','resolved')]"/>
+                <filter name="resolved" string="Resolved" domain="[('state','=','resolved')]"/>
                 <separator/>
-                <filter name="group_reason" string="按原因" context="{'group_by': 'reason_code'}"/>
+                <filter name="group_reason" string="By reason" context="{'group_by': 'reason_code'}"/>
             </search>
         </field>
     </record>
 
-    <!-- 「需要处理」现在指向卡住的搬运单；保留同名动作供旧链接与看板使用 -->
     <record id="action_agv_exception" model="ir.actions.act_window">
-        <field name="name">需要处理</field>
+        <field name="name">Needs attention</field>
         <field name="res_model">agv.task</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('state', '=', 'exception')]</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">一切正常</p>
-            <p>有搬运单卡住时会出现在这里，点开就能处理。</p>
+            <p class="o_view_nocontent_smiling_face">All good</p>
+            <p>Stuck transport tasks show up here. Open one to fix it.</p>
         </field>
     </record>
 
-    <!-- 处理记录页（static/src/lists）：按天分组，点开到搬运单 -->
     <record id="action_agv_exception_history_page" model="ir.actions.client">
-        <field name="name">处理记录</field>
+        <field name="name">Issue history</field>
         <field name="tag">odoo_agv.history_page</field>
     </record>
 
     <record id="action_agv_exception_history" model="ir.actions.act_window">
-        <field name="name">处理记录</field>
+        <field name="name">Issue history</field>
         <field name="res_model">agv.exception</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_agv_exception_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">还没有处理记录</p>
-            <p>每次搬运单卡住和被处理的经过会记在这里。</p>
+            <p class="o_view_nocontent_smiling_face">No issue history yet</p>
+            <p>Every time a transport task gets stuck and is handled, it's recorded here.</p>
         </field>
     </record>
 </odoo>

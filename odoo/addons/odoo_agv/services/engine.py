@@ -1,15 +1,3 @@
-"""The WES loop: scan Odoo, dispatch to RCS-Web, poll, post back.
-
-Everything runs inside Odoo's cron. The only outbound calls are short HTTP
-requests; the posting itself is an Odoo transaction (``post_agv_move``).
-
-Rules every step follows:
-- one task at a time, inside its own savepoint, holding a row lock on the
-  task: a failure never undoes other tasks, and the cron and a person
-  pressing a button never act on the same task at once;
-- the stock picking can change at any moment in Inventory: every step looks
-  at it again before acting.
-"""
 import logging
 from datetime import timedelta
 
@@ -17,10 +5,12 @@ import psycopg2
 
 from odoo import fields
 from odoo.exceptions import UserError
+from odoo.tools.translate import LazyTranslate
 
 from .rcs_client import RcsClient, RcsError
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 PICKING_CODES = ("internal", "incoming", "outgoing")
 KERNEL_QUEUED = {"CREATED", "RAW", "ACTIVE", "DISPATCHABLE"}
@@ -28,23 +18,40 @@ KERNEL_RUNNING = {"DISPATCHED", "BEING_PROCESSED", "TRAVELLING"}
 KERNEL_DONE = {"FINISHED"}
 KERNEL_FAILED = {"FAILED", "UNROUTABLE"}
 KERNEL_WITHDRAWN = {"WITHDRAWN"}
-# RCS-Web marks a ledger order LOST when the kernel no longer knows it
 KERNEL_LOST = {"LOST"}
 KERNEL_LIVE = KERNEL_QUEUED | KERNEL_RUNNING
 
-# how long a task may sit in one state before someone should look at it
 STALL_MINUTES = {"dispatched": 15, "transporting": 30, "confirmed": 10}
-# reasons the scheduler itself can clear: keep checking and recover on our own
 WATCHED = ("order_lost", "timeout", "vehicle_unavailable")
 TERMINAL = {"posted", "cancelled", "compensated"}
+
+EVENT_REASONS = (
+    _lt("%s; couldn't reach the dispatch system, check there that the vehicle has stopped"),
+    _lt("%s; the vehicle was told to stop"),
+    _lt("A vehicle is available. Dispatching again."),
+    _lt("A vehicle took the order. Recovered on its own."),
+    _lt("Already posted; the duplicate was ignored"),
+    _lt("The dispatch system confirmed delivery. Recovered on its own."),
+    _lt("The dispatch system found this order again"),
+    _lt("The stock transfer is no longer ready; a new task is created when it is ready again"),
+    _lt("The stock transfer was cancelled in Inventory"),
+    _lt("The stock transfer was deleted"),
+    _lt("The stock transfer was done by hand in Inventory"),
+    _lt("The stock transfer was done in Inventory, so no vehicle is needed"),
+    _lt("Updating stock did not finish"),
+    _lt("Updating stock failed and was rolled back"),
+)
+
+
+UNREACHABLE_KINDS = ("unreachable", "not_configured", "login", "not_rcs", "server", "http_401", "http_403")
 
 
 def is_unreachable(text):
     lowered = text.lower()
     return (
-        "连接 RCS-Web 失败" in text
-        or "登录失败" in text
-        or "没有配置 RCS-Web 地址" in text
+        "can't connect to rcs-web" in lowered
+        or "login failed" in lowered
+        or "no rcs-web address" in lowered
         or " 401" in text
         or " 403" in text
         or "timed out" in lowered
@@ -52,12 +59,10 @@ def is_unreachable(text):
 
 
 def no_vehicle(text):
-    """RCS-Web refuses an order up front when no vehicle can run it (409)."""
-    return "→ 409" in text and ("没有可执行的车辆" in text or "当前不可执行" in text)
+    return "→ 409" in text and ("没有可执行的车辆" in text or "当前不可执行" in text or "no vehicle" in text.lower())
 
 
 def error_text(exc):
-    """A short, human sentence for an unexpected error."""
     if isinstance(exc, UserError):
         return str(exc.args[0] if exc.args else exc)
     first = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
@@ -65,7 +70,6 @@ def error_text(exc):
 
 
 def lock_task(env, task):
-    """Row-lock ``task`` for this transaction. False when someone else holds it."""
     try:
         with env.cr.savepoint():
             env.cr.execute("SELECT id FROM agv_task WHERE id = %s FOR UPDATE NOWAIT", (task.id,))
@@ -90,7 +94,6 @@ class TaskEngine:
         self.watch_stalls()
 
     def handle_order(self, name):
-        """Something happened to this scheduler order: look at its task now."""
         Task = self.env["agv.task"]
         task = Task.search([("rcs_order", "=", name)], limit=1)
         if not task:
@@ -101,18 +104,11 @@ class TaskEngine:
             self._isolated(task, lambda: self.recheck(task))
         else:
             return False
-        # a delivered load is posted right away, not on the next round
         if task.state == "confirmed" and self.params.get_bool("odoo_agv.posting_enabled", True):
             self._isolated(task, lambda: self.post_one(task))
         return True
 
     def follow_changes(self):
-        """Catch up on every order that changed since last time, in one request.
-
-        Covers notifications that never arrived. Returns False when the
-        scheduler has no change feed (older RCS-Web), so the caller can fall
-        back to asking about each order.
-        """
         cursor = self.params.get_str("odoo_agv.changes_cursor")
         try:
             data = self.client.changes(int(cursor) if cursor else None)
@@ -128,21 +124,18 @@ class TaskEngine:
         return True
 
     def busy(self):
-        """Is anything moving, or waiting on the scheduler, right now?"""
         return bool(self.env["agv.task"].search_count(
             ["|", ("state", "in", ("created", "retrying", "dispatched", "transporting", "confirmed")),
              "&", ("state", "=", "exception"), ("open_exception_code_stored", "in", WATCHED)],
             limit=1,
         ))
 
-    # ---- helpers -----------------------------------------------------------
 
     def _isolated(self, task, fn):
-        """Run ``fn`` locked and in a savepoint; an unexpected failure becomes a stuck task."""
         try:
             with self.env.cr.savepoint():
                 if not lock_task(self.env, task):
-                    return None  # someone is handling this task right now
+                    return None
                 return fn()
         except Exception as exc:  # noqa: BLE001
             _logger.exception("odoo_agv: task %s failed", task.id)
@@ -155,29 +148,26 @@ class TaskEngine:
             return None
 
     def _stop(self, task, reason):
-        """Cancel the task because of its picking; tell the vehicle to stop if it has the order."""
-        note = reason
+        note = "%s"
         if task.rcs_order and task.state in ("dispatched", "transporting", "exception", "retrying"):
             try:
                 self.client.withdraw(task.rcs_order)
-                note += "，已通知车辆停止"
+                note = "%s; the vehicle was told to stop"
             except RcsError:
-                note += "（没能通知调度系统，请到调度系统确认车辆已停止）"
-        task._transition("cancelled", actor="system", reason=note)
+                note = "%s; couldn't reach the dispatch system, check there that the vehicle has stopped"
+        task._transition("cancelled", actor="system", reason=note, event_type="picking", reason_args=reason)
         task._resolve_exceptions("cancel")
 
     def _picking_gone(self, task):
-        """Stop the task if its picking was deleted or cancelled. True when stopped."""
         picking = task.picking_id
         if not picking:
-            self._stop(task, "库存单据已经删除")
+            self._stop(task, "The stock transfer was deleted")
             return True
         if picking.state == "cancel":
-            self._stop(task, "库存单据已在库存里取消")
+            self._stop(task, "The stock transfer was cancelled in Inventory")
             return True
         return False
 
-    # ---- 1. scan -----------------------------------------------------------
 
     def scan(self):
         Picking = self.env["stock.picking"]
@@ -200,7 +190,6 @@ class TaskEngine:
                 created += 1
         return created
 
-    # ---- 2. dispatch -------------------------------------------------------
 
     def _mapping(self, task):
         Map = self.env["agv.location.map"]
@@ -228,26 +217,22 @@ class TaskEngine:
             self._isolated(task, lambda task=task: self.dispatch_one(task))
 
     def _picking_ready_for_dispatch(self, task):
-        """Only send a vehicle for a picking that still needs one."""
         if self._picking_gone(task):
             return False
         picking = task.picking_id
         if picking.state == "done":
-            self._stop(task, "库存单据已在库存里完成，不需要车辆搬运")
+            self._stop(task, "The stock transfer was done in Inventory, so no vehicle is needed")
             return False
         if picking.state != "assigned":
-            # it will come back as a new task when it is ready again
-            self._stop(task, "库存单据不再是就绪状态；重新就绪后会自动再建搬运单")
+            self._stop(task, "The stock transfer is no longer ready; a new task is created when it is ready again")
             return False
         return True
 
     def dispatch_one(self, task):
-        """Try a single task now, so 重试 does not wait for the next tick."""
         if task.state not in ("created", "retrying"):
             return False
         if not self._picking_ready_for_dispatch(task):
             return False
-        # route and quantity as they are now, not as they were when the task was made
         task._sync_from_picking()
         mapping, missing = self._mapping(task)
         if mapping is None:
@@ -259,17 +244,15 @@ class TaskEngine:
             {"locationName": target, "operation": unload_op},
         ]
         attempt = (task.rcs_attempt or 0) + 1
-        # a failed order keeps its key in the RCS ledger: retry under a new name
         order_name = task.task_id if attempt == 1 else f"{task.task_id}-{attempt}"
         try:
             result = self.client.create_order(order_name, destinations, idempotency_key=order_name)
         except RcsError as exc:
             text = str(exc)
             if no_vehicle(text):
-                # nothing was recorded on the scheduler side: keep the same order name
                 self._raise(task, "vehicle_unavailable", text)
                 return False
-            if is_unreachable(text):
+            if exc.kind in UNREACHABLE_KINDS or is_unreachable(text):
                 code = "rcs_unavailable"
             elif "not a valid operation" in text.lower():
                 code = "operation_invalid"
@@ -289,10 +272,7 @@ class TaskEngine:
         task._transition("dispatched", actor="system")
         return True
 
-    # ---- 3. poll -----------------------------------------------------------
 
-    # with a change feed, a moving task is still looked at directly this often,
-    # in case the scheduler's own record of it was lost
     QUIET_RECHECK = timedelta(minutes=5)
 
     def poll(self):
@@ -314,16 +294,18 @@ class TaskEngine:
             self._isolated(task, lambda task=task: self.recheck(task))
 
     def _route_changed(self, task, target_only=False):
-        """What changed in the picking's route since the vehicle was sent, or ''."""
         line, src, dst, _qty = task._picking_route()
         if not line:
             return ""
+        _ = self.env._
         changes = []
         if not target_only and task.source_location_id and src and src != task.source_location_id:
-            changes.append(f"取货地点从「{task.source_location}」改成了「{src.complete_name}」")
+            changes.append(_("pick-up changed from “%(old)s” to “%(new)s”", old=task.source_location, new=src.complete_name))
         if task.target_location_id and dst and dst != task.target_location_id:
-            changes.append(f"目的地从「{task.target_location}」改成了「{dst.complete_name}」")
-        return ("库存单据在搬运途中被改过：" + "；".join(changes)) if changes else ""
+            changes.append(_("destination changed from “%(old)s” to “%(new)s”", old=task.target_location, new=dst.complete_name))
+        if not changes:
+            return ""
+        return _("The stock transfer was changed during transport: %s", "; ".join(changes))
 
     def _read_order(self, task):
         name = task.rcs_order or task.task_id
@@ -352,19 +334,17 @@ class TaskEngine:
         try:
             name, state = self._read_order(task)
         except RcsError as exc:
-            if "→ 404" in str(exc):
-                # the scheduler has no record of it at all: nobody is driving it
-                self._raise(task, "order_lost", f"调度系统找不到订单 {task.rcs_order}")
+            if exc.kind == "http_404" or "→ 404" in str(exc):
+                self._raise(task, "order_lost", task.rcs_order)
                 return
-            # transient: try again next tick; a long silence is caught by watch_stalls
             task.write({"last_error": str(exc)[:2000]})
             return
         if state in KERNEL_FAILED:
-            self._raise(task, "order_failed", f"调度订单 {name} 状态 {state}")
+            self._raise(task, "order_failed", f"{name}: {state}")
         elif state in KERNEL_WITHDRAWN:
-            self._raise(task, "order_withdrawn", f"调度订单 {name} 被撤销")
+            self._raise(task, "order_withdrawn", name)
         elif state in KERNEL_LOST:
-            self._raise(task, "order_lost", f"调度系统找不到订单 {name}")
+            self._raise(task, "order_lost", name)
         elif state in KERNEL_DONE:
             if task.state == "dispatched":
                 task._transition("transporting", actor="opentcs")
@@ -373,7 +353,6 @@ class TaskEngine:
             task._transition("transporting", actor="opentcs")
 
     def recheck(self, task):
-        """A stuck task whose cause lives in the scheduler: recover when it moves on."""
         code = task.open_exception_code_stored
         if task.state != "exception" or code not in WATCHED:
             return
@@ -389,22 +368,19 @@ class TaskEngine:
         except RcsError:
             return
         if state in KERNEL_WITHDRAWN:
-            self._raise(task, "order_withdrawn", f"调度订单 {name} 被撤销")
+            self._raise(task, "order_withdrawn", name)
         elif state in KERNEL_FAILED:
-            self._raise(task, "order_failed", f"调度订单 {name} 状态 {state}")
+            self._raise(task, "order_failed", f"{name}: {state}")
         elif state in KERNEL_DONE and task._state_before_exception() != "confirmed":
-            task._transition("confirmed", actor="opentcs", reason="调度系统确认已送达，自动恢复")
+            task._transition("confirmed", actor="opentcs", reason="The dispatch system confirmed delivery. Recovered on its own.")
         elif state in KERNEL_RUNNING and code in ("vehicle_unavailable", "order_lost"):
-            # a vehicle took it: back on track. A *timeout* while running stays
-            # stuck until it actually arrives, or it would flap every half hour.
-            task._transition("transporting", actor="opentcs", reason="车辆已接单，自动恢复")
+            task._transition("transporting", actor="opentcs", reason="A vehicle took the order. Recovered on its own.")
         elif state in KERNEL_QUEUED and code == "order_lost":
-            task._transition("dispatched", actor="opentcs", reason="调度系统重新找到了这单")
+            task._transition("dispatched", actor="opentcs", reason="The dispatch system found this order again")
 
     REDISPATCH_SECONDS = 10
 
     def _redispatch_when_a_vehicle_is_free(self, task):
-        """Refused for lack of vehicles: try again, but only when one looks usable."""
         if self._picking_gone(task):
             return
         now = fields.Datetime.now()
@@ -421,10 +397,9 @@ class TaskEngine:
         ]
         if not usable:
             return
-        task._transition("retrying", actor="system", reason="有车可用了，自动重新派车")
+        task._transition("retrying", actor="system", reason="A vehicle is available. Dispatching again.")
         self.dispatch_one(task)
 
-    # ---- 4. post -----------------------------------------------------------
 
     def post(self):
         if not self.params.get_bool("odoo_agv.posting_enabled", True):
@@ -441,16 +416,14 @@ class TaskEngine:
             return False
         picking = task.picking_id
         if not picking:
-            self._stop(task, "库存单据已经删除")
+            self._stop(task, "The stock transfer was deleted")
             return False
-        # someone may have handled the picking in Inventory while the vehicle drove
         if picking.state == "done":
-            # already posted by hand: stock is right, nothing left to do
             task._transition("posting", actor="system")
-            task._transition("posted", actor="system", reason="库存单据已在库存里手动完成")
+            task._transition("posted", actor="system", reason="The stock transfer was done by hand in Inventory")
             return True
         if picking.state == "cancel":
-            self._stop(task, "库存单据已在库存里取消")
+            self._stop(task, "The stock transfer was cancelled in Inventory")
             return False
         if picking.state != "assigned":
             self._raise(task, "picking_not_ready", picking.state)
@@ -460,10 +433,9 @@ class TaskEngine:
             _line, _src, dst, _qty = task._picking_route()
             self._raise(
                 task, "picking_changed",
-                f"货已按原路线送到「{task.target_location}」，但库存单据的目的地被改成了「{dst.complete_name}」",
+                f"delivered\n{task.target_location}\n{dst.complete_name}",
             )
             return False
-        # the vehicle moved the whole load: post every reserved line of the picking
         lines = [
             {"move_line_id": ml.id, "quantity": ml.quantity}
             for ml in picking.move_line_ids
@@ -478,24 +450,22 @@ class TaskEngine:
                 result = picking.post_agv_move(task.task_id, lines)
         except Exception as exc:  # noqa: BLE001
             task.invalidate_recordset()
-            task._transition("confirmed", actor="system", reason="更新库存出错，已回滚")
+            task._transition("confirmed", actor="system", reason="Updating stock failed and was rolled back")
             self._raise(task, "posting_failed", error_text(exc))
             return False
         status = (result or {}).get("status")
         if status in ("posted", "duplicate"):
-            task._transition("posted", actor="system", reason="重复过账已忽略" if status == "duplicate" else None)
+            task._transition("posted", actor="system", reason="Already posted; the duplicate was ignored" if status == "duplicate" else None)
             return True
-        task._transition("confirmed", actor="system", reason="更新库存没有完成")
+        task._transition("confirmed", actor="system", reason="Updating stock did not finish")
         if status == "conflict":
             self._raise(task, "conflict", "")
         else:
             self._raise(task, "posting_failed", (result or {}).get("reason") or str(result))
         return False
 
-    # ---- 5. stalls ---------------------------------------------------------
 
     def watch_stalls(self):
-        """A task sitting in one state too long is a problem someone should see."""
         now = fields.Datetime.now()
         for state, minutes in STALL_MINUTES.items():
             tasks = self.env["agv.task"].search(
@@ -509,27 +479,24 @@ class TaskEngine:
         if task.state not in STALL_MINUTES:
             return
         if task.state == "dispatched" and (task.rcs_state or "").upper() in KERNEL_QUEUED:
-            self._raise(task, "vehicle_unavailable", f"已经 {minutes} 分钟没有车接这单")
+            self._raise(task, "vehicle_unavailable", str(minutes))
         else:
-            self._raise(task, "timeout", f"已经 {minutes} 分钟没有进展（{task.state_label}）")
+            self._raise(task, "timeout", f"{minutes}\n{task.state}")
 
-    # ---- exceptions --------------------------------------------------------
 
     def _raise(self, task, code, detail):
         if task.state in TERMINAL:
             return
         Exc = self.env["agv.exception"]
-        explained = self.env["agv.task"]._explain(code, detail)
+        raw = (detail or "")[:2000]
         open_exc = Exc.search(
             [("task_id", "=", task.id), ("state", "in", ("open", "claimed"))], limit=1
         )
         if open_exc:
-            if open_exc.reason_code != code or open_exc.detail != explained:
-                # one open exception per task, describing the latest cause
-                open_exc.write({"reason_code": code, "detail": explained, "state": "open"})
+            if open_exc.reason_code != code or open_exc.raw_detail != raw:
+                open_exc.write({"reason_code": code, "raw_detail": raw, "state": "open"})
         else:
-            Exc.create({"task_id": task.id, "reason_code": code, "detail": explained})
+            Exc.create({"task_id": task.id, "reason_code": code, "raw_detail": raw})
         if task.state != "exception":
-            labels = dict(Exc._fields["reason_code"].selection)
-            task._transition("exception", actor="system", reason=labels.get(code, code))
+            task._transition("exception", actor="system", reason=dict(Exc._fields["reason_code"].selection).get(code, code))
         task.write({"last_error": (detail or "")[:2000], "open_exception_code_stored": code})

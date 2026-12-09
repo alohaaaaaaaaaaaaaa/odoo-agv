@@ -39,8 +39,6 @@ class TestTaskState(TransactionCase):
         self.assertEqual(task.state, "dispatched")
 
     def test_plain_user_can_move_a_task(self):
-        """The log is written by the system, so a warehouse user can press 重试
-        without the model's create rule."""
         group = self.env.ref("odoo_agv.group_agv_user")
         base_user = self.env.ref("base.group_user")
         user = self.env["res.users"].create(

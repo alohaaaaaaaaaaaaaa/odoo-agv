@@ -1,30 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- ===== 列表：一行一单，路线是主角 ===== -->
     <record id="view_agv_task_list" model="ir.ui.view">
         <field name="name">agv.task.list</field>
         <field name="model">agv.task</field>
         <field name="arch" type="xml">
-            <list string="搬运单" create="false" edit="false" class="agv-list" default_order="create_date desc">
+            <list string="Transport tasks" create="false" edit="false" class="agv-list" default_order="create_date desc">
                 <header>
-                    <button name="action_retry" type="object" string="重试"/>
+                    <button name="action_retry" type="object" string="Retry"/>
                 </header>
-                <field name="odoo_ref" string="单据"/>
-                <field name="source_short" string="从"/>
-                <field name="target_short" string="到"/>
-                <field name="goods" string="搬什么"/>
-                <field name="vehicle" string="车辆" optional="show"/>
-                <field name="state" string="状态" widget="badge"
+                <field name="odoo_ref" string="Transfer"/>
+                <field name="source_short" string="From"/>
+                <field name="target_short" string="To"/>
+                <field name="goods" string="Goods"/>
+                <field name="vehicle" string="Vehicle" optional="show"/>
+                <field name="state" string="Status" widget="badge"
                        decoration-success="state == 'posted'"
                        decoration-info="state in ('created','dispatched','transporting','confirmed','posting','retrying')"
                        decoration-warning="state == 'exception'"
                        decoration-muted="state in ('cancelled','compensated')"/>
-                <field name="when" string="建单"/>
+                <field name="when" string="Created"/>
             </list>
         </field>
     </record>
 
-    <!-- ===== 卡片 ===== -->
     <record id="view_agv_task_kanban" model="ir.ui.view">
         <field name="name">agv.task.kanban</field>
         <field name="model">agv.task</field>
@@ -55,12 +53,11 @@
         </field>
     </record>
 
-    <!-- ===== 详情：先说现在怎么样，再给唯一要做的事 ===== -->
     <record id="view_agv_task_form" model="ir.ui.view">
         <field name="name">agv.task.form</field>
         <field name="model">agv.task</field>
         <field name="arch" type="xml">
-            <form string="搬运单" create="false" edit="false" class="agv-form">
+            <form string="Transport tasks" create="false" edit="false" class="agv-form">
                 <field name="state" invisible="1"/>
                 <field name="open_exception_code" invisible="1"/>
                 <field name="can_dispatch" invisible="1"/>
@@ -80,38 +77,36 @@
                             </div>
                         </div>
                         <div class="agv-hero-actions">
-                            <button name="action_open_picking" type="object" string="打开库存单据"
+                            <button name="action_open_picking" type="object" string="Open stock transfer"
                                     class="btn btn-secondary" invisible="not picking_id"/>
                         </div>
                     </div>
 
-                    <!-- 卡住时：原因 + 下一步 -->
                     <div class="agv-callout is-bad" invisible="state != 'exception'">
                         <div class="agv-callout-text">
                             <b><field name="open_exception_reason" readonly="1" nolabel="1"/></b>
                             <span><field name="open_exception_detail" readonly="1" nolabel="1"/></span>
                         </div>
                         <div class="agv-callout-actions">
-                            <button name="action_fix_mapping" type="object" string="去改库位对照"
+                            <button name="action_fix_mapping" type="object" string="Fix location mapping"
                                     class="btn btn-primary"
                                     invisible="open_exception_code not in ('mapping_missing', 'operation_invalid')"/>
-                            <button name="action_retry" type="object" string="重试"
+                            <button name="action_retry" type="object" string="Retry"
                                     class="btn btn-primary"
                                     invisible="open_exception_code in ('mapping_missing', 'operation_invalid')"/>
-                            <button name="action_retry" type="object" string="已改好，重试"
+                            <button name="action_retry" type="object" string="Fixed, retry"
                                     class="btn btn-secondary"
                                     invisible="open_exception_code not in ('mapping_missing', 'operation_invalid')"/>
                         </div>
                     </div>
 
-                    <!-- 自动派车关着：说清楚为什么没动，并给一个手动派车的按钮 -->
                     <div class="agv-callout is-info" invisible="not can_dispatch">
                         <div class="agv-callout-text">
-                            <b>自动派车已暂停</b>
-                            <span>这单不会自动交给车辆。可以现在手动派车，或者到 设置 → 连接调度系统 里打开自动派车。</span>
+                            <b>Auto-dispatch is paused</b>
+                            <span>This task won't be sent to a vehicle automatically. Dispatch it now, or turn auto-dispatch back on in Settings.</span>
                         </div>
                         <div class="agv-callout-actions">
-                            <button name="action_dispatch_now" type="object" string="现在派车" class="btn btn-primary"/>
+                            <button name="action_dispatch_now" type="object" string="Dispatch now" class="btn btn-primary"/>
                         </div>
                     </div>
 
@@ -119,7 +114,7 @@
 
                     <div class="agv-facts">
                         <div class="agv-fact is-wide">
-                            <span class="agv-fact-label">路线</span>
+                            <span class="agv-fact-label">Route</span>
                             <div class="agv-route-line">
                                 <span><field name="source_location" readonly="1" nolabel="1"/></span>
                                 <span class="agv-arrow" aria-hidden="true"/>
@@ -127,39 +122,39 @@
                             </div>
                         </div>
                         <div class="agv-fact">
-                            <span class="agv-fact-label">搬什么</span>
+                            <span class="agv-fact-label">Goods</span>
                             <b><field name="goods" readonly="1" nolabel="1"/></b>
                         </div>
                         <div class="agv-fact">
-                            <span class="agv-fact-label">车辆</span>
+                            <span class="agv-fact-label">Vehicle</span>
                             <b invisible="not vehicle"><field name="vehicle" readonly="1" nolabel="1"/></b>
-                            <span class="agv-fact-empty" invisible="vehicle">还没分配</span>
+                            <span class="agv-fact-empty" invisible="vehicle">Not assigned yet</span>
                         </div>
                         <div class="agv-fact">
-                            <span class="agv-fact-label">建单</span>
+                            <span class="agv-fact-label">Created</span>
                             <b><field name="when" readonly="1" nolabel="1"/></b>
                         </div>
                     </div>
 
-                    <div class="agv-section-title">经过</div>
+                    <div class="agv-section-title">Timeline</div>
                     <field name="timeline_html" widget="html" nolabel="1" readonly="1"/>
 
                     <div class="agv-form-foot">
                         <details class="agv-tech">
-                            <summary>技术信息</summary>
+                            <summary>Technical details</summary>
                             <div class="agv-tech-grid">
-                                <span>调度订单</span><field name="rcs_order" readonly="1" nolabel="1"/>
-                                <span>调度状态</span><field name="rcs_state" readonly="1" nolabel="1"/>
-                                <span>派单次数</span><field name="rcs_attempt" readonly="1" nolabel="1"/>
-                                <span>最后查询</span><field name="last_polled_at" readonly="1" nolabel="1"/>
-                                <span>内部编号</span><field name="task_id" readonly="1" nolabel="1"/>
-                                <span>最后错误</span><field name="last_error" readonly="1" nolabel="1"/>
+                                <span>Dispatch order</span><field name="rcs_order" readonly="1" nolabel="1"/>
+                                <span>Dispatch status</span><field name="rcs_state" readonly="1" nolabel="1"/>
+                                <span>Dispatch attempts</span><field name="rcs_attempt" readonly="1" nolabel="1"/>
+                                <span>Last checked</span><field name="last_polled_at" readonly="1" nolabel="1"/>
+                                <span>Internal ID</span><field name="task_id" readonly="1" nolabel="1"/>
+                                <span>Last error</span><field name="last_error" readonly="1" nolabel="1"/>
                             </div>
                         </details>
-                        <button name="action_cancel" type="object" string="取消搬运"
+                        <button name="action_cancel" type="object" string="Cancel task"
                                 class="btn btn-link agv-danger-link"
                                 invisible="state in ('posted', 'cancelled', 'compensated')"
-                                confirm="取消后车辆会停下，库存不会变动。确定取消这单？"/>
+                                confirm="The vehicle will stop and stock won't change. Cancel this task?"/>
                     </div>
                 </sheet>
             </form>
@@ -171,52 +166,50 @@
         <field name="model">agv.task</field>
         <field name="arch" type="xml">
             <search>
-                <field name="odoo_ref" string="单据"/>
-                <field name="source_location" string="从"/>
-                <field name="target_location" string="到"/>
-                <field name="vehicle" string="车辆"/>
-                <filter name="open" string="进行中"
+                <field name="odoo_ref" string="Transfer"/>
+                <field name="source_location" string="From"/>
+                <field name="target_location" string="To"/>
+                <field name="vehicle" string="Vehicle"/>
+                <filter name="open" string="In progress"
                         domain="[('state','in',['created','dispatched','transporting','confirmed','posting','retrying'])]"/>
-                <filter name="waiting" string="等待派车" domain="[('state','=','created')]"/>
-                <filter name="broken" string="需要处理" domain="[('state','=','exception')]"/>
-                <filter name="done" string="已完成" domain="[('state','=','posted')]"/>
-                <filter name="stopped" string="已取消" domain="[('state','in',['cancelled','compensated'])]"/>
+                <filter name="waiting" string="Waiting for vehicle" domain="[('state','=','created')]"/>
+                <filter name="broken" string="Needs attention" domain="[('state','=','exception')]"/>
+                <filter name="done" string="Done" domain="[('state','=','posted')]"/>
+                <filter name="stopped" string="Cancelled" domain="[('state','in',['cancelled','compensated'])]"/>
                 <separator/>
-                <filter name="today" string="今天" date="create_date" default_period="today"/>
+                <filter name="today" string="Today" date="create_date" default_period="today"/>
                 <separator/>
-                <filter name="group_state" string="按状态" context="{'group_by': 'state'}"/>
-                <filter name="group_vehicle" string="按车辆" context="{'group_by': 'vehicle'}"/>
+                <filter name="group_state" string="By status" context="{'group_by': 'state'}"/>
+                <filter name="group_vehicle" string="By vehicle" context="{'group_by': 'vehicle'}"/>
             </search>
         </field>
     </record>
 
     <record id="action_agv_task_all" model="ir.actions.act_window">
-        <field name="name">搬运单</field>
+        <field name="name">Transport tasks</field>
         <field name="res_model">agv.task</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_agv_task_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">还没有搬运单</p>
-            <p>库存里出现已备好货的收货、发货或调拨单时，这里会自动出现搬运单。</p>
+            <p class="o_view_nocontent_smiling_face">No transport tasks yet</p>
+            <p>When a receipt, delivery or internal transfer is ready in Inventory, a transport task appears here.</p>
         </field>
     </record>
 
-    <!-- 需要处理：就是被卡住的搬运单，点开即处理 -->
     <record id="action_agv_task_attention" model="ir.actions.act_window">
-        <field name="name">需要处理</field>
+        <field name="name">Needs attention</field>
         <field name="res_model">agv.task</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_agv_task_search"/>
         <field name="domain">[('state', '=', 'exception')]</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">一切正常</p>
-            <p>有搬运单卡住时会出现在这里，点开就能处理。</p>
+            <p class="o_view_nocontent_smiling_face">All good</p>
+            <p>Stuck transport tasks show up here. Open one to fix it.</p>
         </field>
     </record>
 
-    <!-- 旧链接兼容 -->
     <record id="action_agv_task" model="ir.actions.act_window">
-        <field name="name">进行中的搬运单</field>
+        <field name="name">Active transport tasks</field>
         <field name="res_model">agv.task</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_agv_task_search"/>

@@ -1,46 +1,42 @@
 import { Component, onWillStart, proxy, xml } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
-/**
- * 库位对照: one row per warehouse location, "where the vehicle goes" as the
- * second line. Locations that stuck tasks are waiting on come first, with
- * the number of tasks they would unblock.
- */
 export class AgvMapPage extends Component {
     static template = xml`
         <div class="agv-settings"><div class="agv-set-inner">
             <header class="agv-page-head">
-                <h1>库位对照</h1>
+                <h1 t-out="this.text.title"/>
             </header>
 
             <t t-if="this.state.ready">
                 <t t-if="this.state.waiting.length">
-                    <h2 class="agv-set-label">等你对照</h2>
+                    <h2 class="agv-set-label" t-out="this.text.waiting"/>
                     <section class="agv-set-group">
                         <button type="button" class="agv-set-row is-link is-two" t-foreach="this.state.waiting" t-as="w" t-key="w.location"
                                 t-on-click="() => this.create(w)">
                             <span class="agv-row-dot is-bad"/>
                             <span class="agv-two">
                                 <b t-out="w.location"/>
-                                <small><t t-out="w.tasks"/> 张搬运单在等</small>
+                                <small t-out="this.waitingLabel(w.tasks)"/>
                             </span>
-                            <span class="agv-row-act">对照</span>
+                            <span class="agv-row-act" t-out="this.text.map"/>
                             <i class="oi" data-icon="chevron_right"/>
                         </button>
                     </section>
-                    <p class="agv-set-foot">对照好之后，这些搬运单会自动重新派车。</p>
+                    <p class="agv-set-foot" t-out="this.text.waitingHint"/>
                 </t>
 
                 <t t-if="this.state.rows.length">
-                    <h2 t-if="this.state.waiting.length" class="agv-set-label">已对照</h2>
+                    <h2 t-if="this.state.waiting.length" class="agv-set-label" t-out="this.text.mapped"/>
                     <section class="agv-set-group">
                         <button type="button" class="agv-set-row is-link is-two agv-map-row" t-foreach="this.state.rows" t-as="r" t-key="r.id"
                                 t-on-click="() => this.edit(r.id)">
                             <span class="agv-two">
                                 <b t-out="r.name"/>
                                 <small>
-                                    <t t-out="r.parent or '顶层库位'"/>
+                                    <t t-out="r.parent or this.text.topLevel"/>
                                     <t t-if="r.note"><span class="agv-sep">·</span><span class="agv-map-note" t-out="r.note"/></t>
                                 </small>
                             </span>
@@ -48,19 +44,36 @@ export class AgvMapPage extends Component {
                             <i class="oi" data-icon="chevron_right"/>
                         </button>
                         <button type="button" class="agv-set-row is-link agv-add-row" t-on-click="() => this.edit()">
-                            <span>添加库位</span>
+                            <span t-out="this.text.add"/>
                         </button>
                     </section>
-                    <p class="agv-set-foot">右边是车辆去的站点。车辆默认在这里装货、卸货；做别的动作时会单独写出来。</p>
+                    <p class="agv-set-foot" t-out="this.text.mappedHint"/>
                 </t>
 
                 <div t-if="!this.state.rows.length and !this.state.waiting.length" class="agv-page-empty">
-                    <b>还没有库位对照</b>
-                    <span>告诉车辆：仓库里的每个库位，在车队地图上是哪个站点。</span>
-                    <button type="button" class="btn btn-primary" t-on-click="() => this.edit()">添加库位</button>
+                    <b t-out="this.text.empty"/>
+                    <span t-out="this.text.emptyHint"/>
+                    <button type="button" class="btn btn-primary" t-on-click="() => this.edit()" t-out="this.text.add"/>
                 </div>
             </t>
         </div></div>`;
+
+    text = {
+        title: _t("Location mapping"),
+        waiting: _t("Waiting for a mapping"),
+        map: _t("Map"),
+        waitingHint: _t("Once mapped, these transport tasks are dispatched again on their own."),
+        mapped: _t("Mapped"),
+        topLevel: _t("Top-level location"),
+        add: _t("Add location"),
+        mappedHint: _t("On the right is the station the vehicle goes to. Vehicles load and unload there by default; any other action is shown."),
+        empty: _t("No location mappings yet"),
+        emptyHint: _t("Tell the vehicles which fleet station each warehouse location is."),
+    };
+
+    waitingLabel(count) {
+        return count === 1 ? _t("1 transport task waiting") : _t("%s transport tasks waiting", count);
+    }
 
     setup() {
         this.orm = useService("orm");
@@ -80,7 +93,7 @@ export class AgvMapPage extends Component {
         this.action.doAction(
             {
                 type: "ir.actions.act_window",
-                name: "库位对照",
+                name: _t("Location mapping"),
                 res_model: "agv.location.map",
                 res_id: resId || false,
                 views: [[false, "form"]],
@@ -100,21 +113,17 @@ export class AgvMapPage extends Component {
     }
 }
 
-/**
- * 处理记录: what got stuck and how it ended, newest first, grouped by day.
- * Reads like a phone's activity log: reference + reason, then the outcome.
- */
 export class AgvHistoryPage extends Component {
     static template = xml`
         <div class="agv-settings"><div class="agv-set-inner">
             <header class="agv-page-head">
-                <h1>处理记录</h1>
+                <h1 t-out="this.text.title"/>
                 <div class="agv-seg" role="tablist">
                     <button type="button" role="tab" t-att-class="{ 'is-on': !this.state.onlyOpen }"
-                            t-att-aria-selected="!this.state.onlyOpen" t-on-click="() => this.show(false)">全部</button>
+                            t-att-aria-selected="!this.state.onlyOpen" t-on-click="() => this.show(false)" t-out="this.text.all"/>
                     <button type="button" role="tab" t-att-class="{ 'is-on': this.state.onlyOpen }"
                             t-att-aria-selected="this.state.onlyOpen" t-on-click="() => this.show(true)">
-                        还没解决<t t-if="this.state.openCount"> <t t-out="this.state.openCount"/></t>
+                        <t t-out="this.text.open"/><t t-if="this.state.openCount"> <t t-out="this.state.openCount"/></t>
                     </button>
                 </div>
             </header>
@@ -136,14 +145,24 @@ export class AgvHistoryPage extends Component {
                     </section>
                 </t>
                 <button t-if="this.state.more" type="button" class="agv-link agv-page-more"
-                        t-on-click="() => this.loadMore()">显示更早的记录</button>
+                        t-on-click="() => this.loadMore()" t-out="this.text.more"/>
 
                 <div t-if="!this.state.rows.length" class="agv-page-empty">
-                    <b t-out="this.state.onlyOpen ? '全部都解决了' : '还没有处理记录'"/>
-                    <span>每次搬运单卡住和被处理的经过会记在这里。</span>
+                    <b t-out="this.state.onlyOpen ? this.text.allResolved : this.text.empty"/>
+                    <span t-out="this.text.emptyHint"/>
                 </div>
             </t>
         </div></div>`;
+
+    text = {
+        title: _t("Issue history"),
+        all: _t("All"),
+        open: _t("Not resolved"),
+        more: _t("Show earlier"),
+        allResolved: _t("Everything is resolved"),
+        empty: _t("No issue history yet"),
+        emptyHint: _t("Every time a transport task gets stuck and is handled, it's recorded here."),
+    };
 
     setup() {
         this.orm = useService("orm");

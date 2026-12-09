@@ -1,4 +1,3 @@
-"""The engine loop against a fake scheduler: no network, every path the user can hit."""
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -10,7 +9,6 @@ from ..services.rcs_client import RcsError
 
 
 class FakeRcs:
-    """Stands in for RcsClient. Records calls; answers from simple tables."""
 
     def __init__(self, env):
         self.env = env
@@ -32,7 +30,7 @@ class FakeRcs:
             raise RcsError(f"GET /api/orders/{name}/detail → 404：订单不存在")
         return {"state": self.orders[name]["state"], "vehicle": self.orders[name].get("vehicle")}
 
-    feed = None  # list of changes when the fake scheduler has a change feed
+    feed = None
 
     def changes(self, after=None, limit=200):
         if self.feed is None:
@@ -42,7 +40,6 @@ class FakeRcs:
         return {"changes": rows, "next": rows[-1]["event_id"] if rows else (after if after is not None else last)}
 
     def change(self, name, state):
-        """The scheduler records a change of one order."""
         self.orders[name]["state"] = state
         if self.feed is not None:
             last = self.feed[-1]["event_id"] if self.feed else 0
@@ -111,7 +108,6 @@ class TestEngine(TransactionCase):
     def _task(self, picking):
         return self.env["agv.task"].search([("picking_id", "=", picking.id)], limit=1)
 
-    # ---- happy path --------------------------------------------------------
 
     def test_full_run_posts_stock_once(self):
         self._map_both()
@@ -132,7 +128,6 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.state, "posted")
         self.assertEqual(picking.state, "done")
 
-    # ---- mapping heals itself ---------------------------------------------
 
     def test_fixing_the_mapping_redispatches(self):
         self._unmap()
@@ -141,7 +136,7 @@ class TestEngine(TransactionCase):
         task = self._task(picking)
         self.assertEqual(task.state, "exception")
         self.assertEqual(task.open_exception_code, "mapping_missing")
-        self.assertIn("还没有对应的车队站点", task.open_exception_detail)
+        self.assertIn("has no fleet station yet", task.open_exception_detail)
 
         self._map_both()
         self.assertEqual(task.state, "dispatched", "saving the mapping must re-dispatch what it was blocking")
@@ -163,7 +158,6 @@ class TestEngine(TransactionCase):
         self.env["agv.location.map"].search([]).write({"load_operation": "Load cargo"})
         self.assertEqual(task.state, "dispatched")
 
-    # ---- retry resumes, never re-sends ------------------------------------
 
     def test_posting_failure_retry_does_not_send_a_second_order(self):
         self._map_both()
@@ -201,7 +195,6 @@ class TestEngine(TransactionCase):
         self.assertEqual(self._task(good).state, "posted")
         self.assertEqual(self._task(bad).state, "exception")
 
-    # ---- the scheduler's own outcomes -------------------------------------
 
     def test_lost_order_becomes_an_exception(self):
         self._map_both()
@@ -233,7 +226,6 @@ class TestEngine(TransactionCase):
         self.assertFalse(self.fake.orders)
 
     def test_lost_resolves_to_the_real_outcome(self):
-        """LOST is often transient; once the ledger knows it was withdrawn, say so."""
         self._map_both()
         picking = self._picking()
         engine = TaskEngine(self.env)
@@ -247,7 +239,6 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.open_exception_code, "order_withdrawn")
         self.assertEqual(len(task.exception_ids.filtered(lambda e: e.state != "resolved")), 1)
 
-    # ---- the picking was handled in Inventory while the vehicle drove ------
 
     def _delivered(self):
         self._map_both()
@@ -260,16 +251,14 @@ class TestEngine(TransactionCase):
 
     def test_picking_reset_to_draft_says_so(self):
         engine, picking, task = self._delivered()
-        # what "reset to draft" does in Inventory
         picking.do_unreserve()
         picking.move_ids._action_reset_to_draft()
         self.assertEqual(picking.state, "draft")
         engine.tick()
         self.assertEqual(task.state, "exception")
         self.assertEqual(task.open_exception_code, "picking_not_ready")
-        self.assertIn("草稿", task.open_exception_detail)
+        self.assertIn("Draft", task.open_exception_detail)
 
-        # put it back to ready, retry: stock is updated, no second vehicle
         picking.action_confirm()
         picking.action_assign()
         orders = len(self.fake.orders)
@@ -294,7 +283,6 @@ class TestEngine(TransactionCase):
         engine.tick()
         self.assertEqual(task.state, "cancelled")
 
-    # ---- the picking changed before or during the run ----------------------
 
     def test_cancelled_before_dispatch_sends_no_vehicle(self):
         self._map_both()
@@ -320,7 +308,7 @@ class TestEngine(TransactionCase):
         task.action_dispatch_now()
         self.assertEqual(task.state, "cancelled")
         self.assertFalse(self.fake.orders)
-        self.assertIn("已在库存里完成", task.status_line)
+        self.assertIn("was done in Inventory", task.status_line)
 
     def test_cancelled_while_driving_withdraws_the_vehicle(self):
         self._map_both()
@@ -372,7 +360,6 @@ class TestEngine(TransactionCase):
         self.assertNotEqual(task.rcs_order, first)
         self.assertEqual(self.fake.orders[task.rcs_order]["destinations"][-1]["locationName"], "Storage 04")
 
-    # ---- the scheduler keeps a task waiting --------------------------------
 
     def test_no_vehicle_takes_the_order(self):
         self._map_both()
@@ -380,18 +367,16 @@ class TestEngine(TransactionCase):
         engine = TaskEngine(self.env)
         engine.tick()
         task = self._task(picking)
-        engine.tick()  # poll: still DISPATCHABLE, no vehicle
+        engine.tick()
         task.state_since = task.state_since - timedelta(minutes=20)
         engine.tick()
         self.assertEqual(task.open_exception_code, "vehicle_unavailable")
-        self.assertIn("没有车接这单", task.open_exception_detail)
-        # a vehicle takes it: recovers on its own
+        self.assertIn("No vehicle has taken this task", task.open_exception_detail)
         self.fake.orders[task.rcs_order].update(state="BEING_PROCESSED", vehicle="AGV-02")
         engine.tick()
         self.assertEqual(task.state, "transporting")
         self.assertEqual(len(self.fake.orders), 1)
 
-    # ---- unexpected errors and bulk recovery -------------------------------
 
     def test_unexpected_error_is_its_own_reason(self):
         self._map_both()
@@ -415,12 +400,11 @@ class TestEngine(TransactionCase):
         engine.tick()
         self.assertEqual(set(tasks.mapped("open_exception_code")), {"order_lost"})
         self.assertGreaterEqual(self.env["agv.task"].dashboard_data()["retryable"], 3)
-        # the scheduler restarted and forgot them for good
         for task in tasks:
             del self.fake.orders[task.rcs_order]
         result = self.env["agv.task"].retry_all_stuck()
         self.assertEqual(set(tasks.mapped("state")), {"dispatched"})
-        self.assertIn("张搬运单已经恢复", result["params"]["message"])
+        self.assertIn("transport tasks are back on track", result["params"]["message"])
 
     def test_locked_task_is_skipped_not_doubled(self):
         self._map_both()
@@ -440,7 +424,7 @@ class TestEngine(TransactionCase):
         TaskEngine(self.env).tick()
         task = self._task(picking)
         self.assertTrue(task.can_dispatch)
-        self.assertIn("自动派车已暂停", task.status_line)
+        self.assertIn("Auto-dispatch is paused", task.status_line)
         task.action_dispatch_now()
         self.assertEqual(task.state, "dispatched")
 
@@ -450,7 +434,7 @@ class TestEngine(TransactionCase):
         engine = TaskEngine(self.env)
         engine.tick()
         task = self._task(picking)
-        del self.fake.orders[task.rcs_order]  # FakeRcs answers 404
+        del self.fake.orders[task.rcs_order]
         engine.tick()
         self.assertEqual(task.open_exception_code, "order_lost")
 
@@ -465,10 +449,9 @@ class TestEngine(TransactionCase):
         engine.tick()
         task = self._task(picking)
         self.assertEqual(task.open_exception_code, "vehicle_unavailable")
-        self.assertIn("有车可用后会自动派车", task.open_exception_detail)
+        self.assertIn("dispatched on its own once a vehicle is available", task.open_exception_detail)
         self.assertEqual(task.rcs_attempt, 0, "a refused order was never recorded: keep its name")
 
-        # vehicles come back: the next check after the pause sends it
         self.fake.create_error = None
         self.fake.fleet = [{"name": "AGV-01", "integrationLevel": "TO_BE_UTILIZED", "state": "IDLE"}]
         task.last_polled_at = False
@@ -476,7 +459,6 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.state, "dispatched")
         self.assertEqual(task.rcs_order, task.task_id)
 
-    # ---- the scheduler tells us when an order changed ----------------------
 
     def _webhook_body(self, name, event_id=1):
         return {"event_id": event_id, "order": name, "state": "FINISHED"}
@@ -497,7 +479,6 @@ class TestEngine(TransactionCase):
         picking = self._picking()
         TaskEngine(self.env).tick()
         task = self._task(picking)
-        # the scheduler still says it is waiting; the notification claims otherwise
         self.env["agv.task"]._on_order_change(self._webhook_body(task.rcs_order))
         self.assertEqual(task.state, "dispatched")
 
@@ -522,7 +503,6 @@ class TestEngine(TransactionCase):
         engine.tick()
         self.assertEqual(asked, [], "nothing changed: no per-order lookups while the feed works")
 
-        # one order finishes; the notification never arrives
         self.fake.change(tasks[0].rcs_order, "FINISHED")
         engine.tick()
         self.assertEqual(tasks[0].state, "posted")

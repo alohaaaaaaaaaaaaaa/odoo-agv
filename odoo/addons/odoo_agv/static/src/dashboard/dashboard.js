@@ -1,21 +1,16 @@
 import { Component, onMounted, onWillStart, onWillUnmount, proxy, xml } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
 const REFRESH_MS = 15000;
 
-/**
- * 搬运 home: the first screen. Answers, in this order,
- *   1. is anything wrong (and what do I do about it)
- *   2. how much is moving / done today
- *   3. what just happened
- */
 export class AgvDashboard extends Component {
     static template = xml`
         <div class="agv-dashboard">
             <header class="agv-head">
                 <div>
-                    <h1>今天</h1>
+                    <h1 t-out="this.text.today"/>
                     <p t-out="this.state.todayLabel"/>
                 </div>
                 <div class="agv-head-side">
@@ -24,7 +19,7 @@ export class AgvDashboard extends Component {
                         <t t-out="this.liveText"/>
                     </span>
                     <button class="btn btn-secondary agv-icon-btn" t-att-disabled="this.state.loading"
-                            t-on-click="() => this.load()" title="刷新" aria-label="刷新">
+                            t-on-click="() => this.load()" t-att-title="this.text.refresh" t-att-aria-label="this.text.refresh">
                         <i class="oi" data-icon="refresh" t-att-class="{ 'agv-spin': this.state.loading }"/>
                     </button>
                 </div>
@@ -37,7 +32,6 @@ export class AgvDashboard extends Component {
                 </div>
             </t>
             <t t-else="">
-                <!-- 1. 有没有问题：只说一句，只给一个动作 -->
                 <button t-if="this.banner" type="button" class="agv-banner" t-att-class="this.banner.tone"
                         t-on-click="() => this.banner.go()">
                     <span class="agv-banner-icon"><i class="oi" t-att-data-icon="this.banner.icon"/></span>
@@ -50,14 +44,14 @@ export class AgvDashboard extends Component {
 
                 <section t-if="this.state.attention.length" class="agv-panel agv-attention">
                     <div class="agv-panel-head">
-                        <h2>需要处理</h2>
+                        <h2 t-out="this.text.attention"/>
                         <span class="agv-panel-actions">
                             <button t-if="this.state.retryable > 1" type="button" class="agv-link"
                                     t-att-disabled="this.state.retrying" t-on-click="() => this.retryAll()">
-                                <t t-if="this.state.retrying">正在重试…</t>
-                                <t t-else="">全部重试 <t t-out="this.state.retryable"/></t>
+                                <t t-if="this.state.retrying" t-out="this.text.retrying"/>
+                                <t t-else="" t-out="this.retryAllLabel"/>
                             </button>
-                            <button type="button" class="agv-link" t-on-click="() => this.openAttention()">全部 <t t-out="this.state.counts.exception"/></button>
+                            <button type="button" class="agv-link" t-on-click="() => this.openAttention()" t-out="this.allAttentionLabel"/>
                         </span>
                     </div>
                     <button type="button" class="agv-row" t-foreach="this.state.attention" t-as="item" t-key="item.id"
@@ -72,32 +66,30 @@ export class AgvDashboard extends Component {
                     </button>
                 </section>
 
-                <!-- 2. 今天的量 -->
                 <div class="agv-stats">
                     <button type="button" class="agv-stat" t-on-click="() => this.openState('active')">
-                        <span class="agv-stat-label">正在搬</span>
+                        <span class="agv-stat-label" t-out="this.text.active"/>
                         <strong t-att-class="{ 'is-zero': !this.state.counts.active }" t-out="this.state.counts.active"/>
                     </button>
                     <button type="button" class="agv-stat" t-on-click="() => this.openState('posted')">
-                        <span class="agv-stat-label">今天完成</span>
+                        <span class="agv-stat-label" t-out="this.text.doneToday"/>
                         <strong t-att-class="{ 'is-zero': !this.state.counts.posted }" t-out="this.state.counts.posted"/>
                     </button>
                     <button type="button" class="agv-stat" t-att-class="{ 'is-bad': this.state.counts.exception }"
                             t-on-click="() => this.openAttention()">
-                        <span class="agv-stat-label">需要处理</span>
+                        <span class="agv-stat-label" t-out="this.text.attention"/>
                         <strong t-att-class="{ 'is-zero': !this.state.counts.exception }" t-out="this.state.counts.exception"/>
                     </button>
                 </div>
 
-                <!-- 3. 刚刚发生的 -->
                 <section class="agv-panel">
                     <div class="agv-panel-head">
-                        <h2>最近的搬运单</h2>
-                        <button type="button" class="agv-link" t-on-click="() => this.openAll()">全部搬运单</button>
+                        <h2 t-out="this.text.recent"/>
+                        <button type="button" class="agv-link" t-on-click="() => this.openAll()" t-out="this.text.allTasks"/>
                     </div>
                     <div t-if="!this.state.recent.length" class="agv-empty">
                         <i class="oi" data-icon="inventory_2"/>
-                        <b>还没有搬运单</b>
+                        <b t-out="this.text.noTasks"/>
                         <span t-out="this.state.emptyText"/>
                     </div>
                     <button t-else="" type="button" class="agv-row" t-foreach="this.state.recent" t-as="task" t-key="task.id"
@@ -115,6 +107,26 @@ export class AgvDashboard extends Component {
 
             </t>
         </div>`;
+
+    text = {
+        today: _t("Today"),
+        refresh: _t("Refresh"),
+        attention: _t("Needs attention"),
+        retrying: _t("Retrying…"),
+        active: _t("Moving now"),
+        doneToday: _t("Done today"),
+        recent: _t("Recent transport tasks"),
+        allTasks: _t("All transport tasks"),
+        noTasks: _t("No transport tasks yet"),
+    };
+
+    get retryAllLabel() {
+        return _t("Retry all %s", this.state.retryable);
+    }
+
+    get allAttentionLabel() {
+        return _t("All %s", this.state.counts.exception);
+    }
 
     setup() {
         this.orm = useService("orm");
@@ -143,47 +155,48 @@ export class AgvDashboard extends Component {
     get liveText() {
         const c = this.state.connection;
         if (!c.configured) {
-            return "未连接调度系统";
+            return _t("Dispatch system not connected");
         }
         if (!c.ok) {
-            return "调度系统连不上";
+            return _t("Can't reach the dispatch system");
         }
-        return c.auto_dispatch ? "自动派车中" : "自动派车已暂停";
+        return c.auto_dispatch ? _t("Auto-dispatch on") : _t("Auto-dispatch paused");
     }
 
-    /** At most one thing to say, in order of importance. */
     get banner() {
         const c = this.state.connection;
         const n = this.state.counts.exception;
         if (!c.configured) {
             return {
-                tone: "is-info", icon: "link", title: "还没有连接调度系统",
-                sub: "填好调度系统的地址和账号，库存单据就会自动交给车辆搬运。",
-                action: "去连接", go: () => this.openSettings(),
+                tone: "is-info", icon: "link", title: _t("The dispatch system isn't connected yet"),
+                sub: _t("Add the dispatch system address and account, and ready transfers go to vehicles on their own."),
+                action: _t("Connect"), go: () => this.openSettings(),
             };
         }
         if (!c.ok) {
             return {
-                tone: "is-bad", icon: "link_off", title: "连不上调度系统",
-                sub: c.error || "新的搬运单会先排队，连上后自动派车。",
-                action: "检查连接", go: () => this.openSettings(),
+                tone: "is-bad", icon: "link_off", title: _t("Can't reach the dispatch system"),
+                sub: c.error || _t("New transport tasks wait in line and are dispatched once it's back."),
+                action: _t("Check connection"), go: () => this.openSettings(),
             };
         }
         if (n > 0) {
             return {
-                tone: "is-warn", icon: "warning", title: `${n} 张搬运单卡住了`,
-                sub: "点开就能看到原因和处理办法。",
-                action: "去处理", go: () => this.openAttention(),
+                tone: "is-warn", icon: "warning", title: n === 1 ? _t("1 transport task is stuck") : _t("%s transport tasks are stuck", n),
+                sub: _t("Open them to see why and what to do."),
+                action: _t("Review"), go: () => this.openAttention(),
             };
         }
         if (!c.auto_dispatch) {
             const w = this.state.waiting;
             return {
-                tone: "is-info", icon: "pause_circle", title: "自动派车已暂停",
+                tone: "is-info", icon: "pause_circle", title: _t("Auto-dispatch is paused"),
                 sub: w
-                    ? `${w} 张搬运单在等你派车，点开单子可以手动派车。`
-                    : "新的搬运单不会自动交给车辆，可以在单子里手动派车。",
-                action: w ? "去派车" : "去设置",
+                    ? w === 1
+                        ? _t("1 transport task is waiting for you. Open it to dispatch it.")
+                        : _t("%s transport tasks are waiting for you. Open one to dispatch it.", w)
+                    : _t("New transport tasks won't go to vehicles on their own. You can dispatch them from the task."),
+                action: w ? _t("Dispatch") : _t("Settings"),
                 go: () => (w ? this.openWaiting() : this.openSettings()),
             };
         }
@@ -203,8 +216,8 @@ export class AgvDashboard extends Component {
             this.state.retryable = data.retryable || 0;
             this.state.waiting = data.waiting || 0;
             this.state.emptyText = data.connection.configured
-                ? "库存里出现已备好货的收货、发货或调拨单时，会自动出现在这里。"
-                : "连接调度系统后，库存单据会自动出现在这里。";
+                ? _t("When a receipt, delivery or internal transfer is ready in Inventory, it shows up here.")
+                : _t("Once the dispatch system is connected, stock transfers show up here.");
             this.state.ready = true;
         } finally {
             this.state.loading = false;

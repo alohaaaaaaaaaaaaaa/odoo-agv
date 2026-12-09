@@ -1,5 +1,3 @@
-/** Kanban cards are <article> with no tabindex; make Enter/Space work. */
-
 function enhance(root) {
     for (const card of root.querySelectorAll(
         ".agv-kanban .o_kanban_record, .agv-exc-kanban .o_kanban_record"

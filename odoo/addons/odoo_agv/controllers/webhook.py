@@ -1,9 +1,3 @@
-"""RCS-Web tells us an order's state changed: look at that order now.
-
-The notification is only a hint. We never trust its state; we fetch the
-order detail and run the normal engine step, so a duplicate, out-of-order
-or forged (but correctly signed) call costs one extra lookup and nothing more.
-"""
 import hashlib
 import hmac
 import json
@@ -47,7 +41,6 @@ class RcsWebhook(http.Controller):
             change = json.loads(body)
         except ValueError:
             return request.make_json_response({"ok": False}, status=400)
-        # act as the cron's user, so stock posting has a user and a company
         cron = env.ref("odoo_agv.ir_cron_agv_tick", raise_if_not_found=False)
         user = cron.user_id if cron else env.ref("base.user_root")
         task_env = request.env(user=user.id, su=True, context={"allowed_company_ids": user.company_ids.ids})

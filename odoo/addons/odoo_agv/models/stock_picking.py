@@ -4,10 +4,6 @@ from odoo import api, fields, models
 class StockPicking(models.Model):
     _inherit = "stock.picking"
 
-    # ---- posting: the trust anchor -----------------------------------------
-    # Everything that guarantees "one task, one posting" lives in this block:
-    # the idempotency key, its unique constraint and post_agv_move. Keep it
-    # small and change it only with tests (tests/test_post_agv_move.py).
 
     agv_task_id = fields.Char(
         "AGV Task",
@@ -18,23 +14,15 @@ class StockPicking(models.Model):
         "end of a successful posting, inside the same transaction.",
     )
 
-    # UNIQUE allows multiple NULLs, so ordinary pickings are unaffected.
     _agv_task_uniq = models.Constraint(
         "unique(agv_task_id)",
         "This AGV task has already been posted.",
     )
 
     def post_agv_move(self, task_id, lines, expected_write_date=None):
-        """Post one AGV move exactly once.
-
-        Returns ``{"status": "posted" | "duplicate" | "conflict" | "rejected", ...}``.
-        The picking row is locked, ``agv_task_id`` is stamped last, and the
-        unique constraint on it makes a second post impossible.
-        """
         self.ensure_one()
         Picking = self.env["stock.picking"]
 
-        # already posted?
         already = Picking.search(
             [("agv_task_id", "=", task_id), ("state", "=", "done")],
             limit=1,
@@ -48,7 +36,6 @@ class StockPicking(models.Model):
         picking = Picking.browse(self.id)
         picking.invalidate_recordset()
 
-        # written by someone else?
         if expected_write_date and str(picking.write_date) != expected_write_date:
             return {
                 "status": "conflict",
@@ -59,7 +46,6 @@ class StockPicking(models.Model):
         if not requested:
             return {"status": "rejected", "reason": "ZERO_QUANTITY"}
 
-        # reserve so move lines exist
         if picking.state in ("draft", "confirmed", "waiting"):
             picking.action_confirm()
             picking.action_assign()
@@ -80,10 +66,8 @@ class StockPicking(models.Model):
             move_line.quantity = line["quantity"]
             move_line.picked = True
 
-        # skip_backorder: the remainder becomes a backorder, no wizard
         picking.with_context(skip_backorder=True).button_validate()
 
-        # judge by state, not by button_validate's return value
         picking.invalidate_recordset()
         if picking.state != "done":
             return {
@@ -91,7 +75,6 @@ class StockPicking(models.Model):
                 "reason": f"NOT_DONE:{picking.state}",
             }
 
-        # stamp the key last, in the same transaction
         picking.write({"agv_task_id": task_id})
 
         backorder = picking.backorder_ids[:1]
@@ -101,13 +84,13 @@ class StockPicking(models.Model):
             "backorder_id": backorder.id if backorder else None,
         }
 
-    # ---- link to the tasks -------------------------------------------------
 
-    agv_task_ids = fields.One2many("agv.task", "picking_id", "搬运单")
-    agv_task_count = fields.Integer("搬运单数", compute="_compute_agv_task")
-    agv_task_state_label = fields.Char("搬运状态", compute="_compute_agv_task")
+    agv_task_ids = fields.One2many("agv.task", "picking_id", "Transport tasks")
+    agv_task_count = fields.Integer("Transport task count", compute="_compute_agv_task")
+    agv_task_state_label = fields.Char("Transport status", compute="_compute_agv_task")
 
     @api.depends("agv_task_ids.state")
+    @api.depends_context("lang")
     def _compute_agv_task(self):
         for picking in self:
             tasks = picking.agv_task_ids
@@ -115,7 +98,6 @@ class StockPicking(models.Model):
             latest = tasks.sorted("create_date", reverse=True)[:1]
             picking.agv_task_state_label = latest.state_label or ""
 
-    # ---- react at once instead of waiting for the next minute ---------------
 
     def _agv_wake(self):
         cron = self.env.ref("odoo_agv.ir_cron_agv_tick", raise_if_not_found=False)
@@ -141,7 +123,7 @@ class StockPicking(models.Model):
             return tasks.action_open()
         return {
             "type": "ir.actions.act_window",
-            "name": "搬运单",
+            "name": self.env._("Transport tasks"),
             "res_model": "agv.task",
             "view_mode": "list,form",
             "domain": [("picking_id", "=", self.id)],

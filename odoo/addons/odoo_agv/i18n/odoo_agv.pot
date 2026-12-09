@@ -1,0 +1,2225 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* odoo_agv
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 16:38+0000\n"
+"PO-Revision-Date: 2026-12-08 16:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%(fixed)s are back on track. %(stuck)s still failed. Open them to see why."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(goods)s and %(count)s more"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(location)s → %(station)s; both actions are supported"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(station)s doesn't support %(bad)s. This station can: %(names)s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(vehicle)s is on its way to %(place)s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(vehicle)s is taking it to %(place)s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(when)s “%(operation)s”"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "%s cancelled the task"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "%s retried"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s transport tasks are back on track."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "%s transport tasks are stuck"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "%s transport tasks are waiting for you. Open one to dispatch it."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "%s transport tasks waiting"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%s transport tasks waiting on this location were dispatched again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s units"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "%s vehicles"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%s. It recovers on its own once a vehicle takes it; you can also check the "
+"vehicles in the dispatch system."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s. Retry keeps following the same order; no vehicle is sent twice."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%s. Retry withdraws the old dispatch order and dispatches on the new route."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid ""
+"%s; couldn't reach the dispatch system, check there that the vehicle has "
+"stopped"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "%s; the vehicle was told to stop"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+". With it, stock updates as soon as a vehicle delivers. Without it, things "
+"still work and are checked every minute."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "1 transport task is back on track."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "1 transport task is stuck"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "1 transport task is waiting for you. Open it to dispatch it."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "1 transport task waiting"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "1 transport task waiting on this location was dispatched again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "1 unit"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "1 vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid ""
+"<b>Auto-dispatch is paused</b>\n"
+"                            <span>This task won't be sent to a vehicle automatically. Dispatch it now, or turn auto-dispatch back on in Settings.</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-empty\" invisible=\"vehicle\">Not assigned yet</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Created</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Goods</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Handled by</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Resolved at</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Route</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Status</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Transport tasks</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Vehicle</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Fleet station</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Or location path</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Warehouse location</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">When loading</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">When unloading</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_picking_form_agv
+msgid "<span class=\"o_stat_text\">Transport</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch attempts</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch order</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch status</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Internal ID</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Last checked</span>"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Last error</span>"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"A load or unload action in the location mapping isn't supported by its "
+"station. Once the mapping is fixed, the task is dispatched again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "A vehicle is available. Dispatching again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "A vehicle took the order. Recovered on its own."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "A vehicle was already dispatched for this task."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_id
+msgid "AGV Task"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Account"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task
+msgid "Active transport tasks"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__actor
+msgid "Actor"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Add location"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Add the dispatch system address and account to connect."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"Add the dispatch system address and account, and ready transfers go to "
+"vehicles on their own."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Address"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "After delivery, validate the transfer in Inventory yourself."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "All"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "All %s"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_attention
+msgid "All good"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "All transport tasks"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Already posted; the duplicate was ignored"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Arrive only"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Assigned"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__auto_dispatch
+msgid "Auto Dispatch"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Auto-dispatch"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch is paused"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Auto-dispatch is paused. Dispatch it yourself."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch on"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch paused"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Automation"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "By reason"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "By status"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "By vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__can_dispatch
+msgid "Can Dispatch"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__can_retry
+msgid "Can Retry"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Can't connect"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__rcs_unavailable
+msgid "Can't reach the dispatch system"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Can't reach the dispatch system. Check the address and the network."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Can't read the fleet map. You can type the value for now."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Can't read the fleet map: %s"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Cancel"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Cancel task"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__cancelled
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__cancelled
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__cancelled
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Cancelled"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled by hand"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Cancelled by hand. Couldn't reach the dispatch system: check there that the "
+"vehicle has stopped."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled by hand. The vehicle was told to stop."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled. Stock was not changed."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Charge"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Charging stations"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Check again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Check connection"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Checking…"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Choose"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Connect"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Connected"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copied"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copy dispatch system setting"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copy this line"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Couldn't withdraw the old dispatch order. The vehicle may still be on the "
+"old route. Try again later."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Create an account in the dispatch system just for Odoo, with permission to "
+"create orders. Leave the site code empty if there is only one site."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__when
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Created"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Cut"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Delete"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__confirmed
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__confirmed
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__confirmed
+msgid "Delivered"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered to “%(old)s” on the original route, but the stock transfer's "
+"destination was changed to “%(new)s”. Change the destination back in "
+"Inventory and retry, or cancel this task and handle the transfer by hand."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered, but stock wasn't updated. Retry only updates stock; no vehicle is"
+" sent again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered, but the stock transfer was changed to “%s” during transport, so "
+"stock can't be updated. Set the transfer back to Ready in Inventory, or "
+"validate it there, then retry."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivered. Updating stock now."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__detail
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_detail
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Details"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Dispatch"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_attempt
+msgid "Dispatch attempts"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Dispatch now"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_order
+msgid "Dispatch order"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_state
+msgid "Dispatch status"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Dispatch system"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_failed
+msgid "Dispatch system didn't accept it"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
+msgid "Dispatch system lost it"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Dispatch system not connected"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Dispatch system notifications"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_withdrawn
+msgid "Dispatch system withdrew it"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Dispatched again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Dispatching again"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_settings__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__posted
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__posted
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__posted
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Done"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Done today"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Done. Stock is updated."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Draft"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Drill"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Enter an Odoo address the dispatch system can reach, then paste the copied "
+"line into the dispatch system's"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__seq
+msgid "Event count"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__event_ids
+msgid "Events"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception_history
+msgid ""
+"Every time a transport task gets stuck and is handled, it's recorded here."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Everything is resolved"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Fire doors"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Fix location mapping"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Fixed, retry"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__rcs_location
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_search
+msgid "Fleet station"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Following the dispatch order again"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_location_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_short
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__from_state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "From"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_location
+msgid "From (path)"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__goods
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Goods"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__claimed_by
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Handled by"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Happened at"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Hide"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__action_taken
+msgid "How it was handled"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_settings__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__id
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__id
+msgid "ID"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,help:odoo_agv.field_stock_picking__agv_task_id
+msgid ""
+"Idempotency key for the AGV posting. Set exactly once, at the end of a "
+"successful posting, inside the same transaction."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__claimed
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "In progress"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state_since
+msgid "In this status since"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__transporting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__transporting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__transporting
+msgid "In transit"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__task_id
+msgid "Internal ID"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_code_stored
+msgid "Issue code"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_exception_history
+#: model:ir.actions.client,name:odoo_agv.action_agv_exception_history_page
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Issue history"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__exception_ids
+msgid "Issues"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__last_polled_at
+msgid "Last checked"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__last_error
+msgid "Last error"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Load"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__load_label
+msgid "Load Label"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_location_map
+#: model:ir.actions.client,name:odoo_agv.action_agv_location_map_page
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "Location mapping"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_location_map
+msgid "Location mapping: warehouse location to fleet station"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__mapping_missing
+msgid "Location not mapped yet"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Looking for a vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model:res.groups,name:odoo_agv.group_agv_manager
+msgid "Manager"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Map"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Mapped"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Mapping is correct"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "More"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__move_line_id
+msgid "Move line"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Moving now"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_exception
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task_attention
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__exception
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__exception
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__exception
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_exceptions
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Needs attention"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "New location mapping"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "New secret"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"New transport tasks aren't dispatched on their own; dispatch them from the "
+"task. Tasks already on their way finish."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid ""
+"New transport tasks using this location will stop at “Location not mapped "
+"yet”. Delete this mapping?"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "New transport tasks wait in line and are dispatched once it's back."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"New transport tasks won't go to vehicles on their own. You can dispatch them"
+" from the task."
+msgstr ""
+
+#. module: odoo_agv
+#: model:res.groups.privilege,placeholder:odoo_agv.privilege_odoo_agv
+msgid "No"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No dispatch system address yet. Add it in Settings."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception_history
+msgid "No issue history yet"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_location_map
+msgid "No location mappings yet"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"No progress for %(minutes)s minutes (%(state)s). Retry keeps following the "
+"same order; no vehicle is sent twice."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__timeout
+msgid "No progress for too long"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No transport tasks need a retry."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_all
+msgid "No transport tasks yet"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__vehicle_unavailable
+msgid "No vehicle available"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No vehicle can take this task right now (%s)."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No vehicle can take this task right now."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"No vehicle has taken this task for %s minutes. All vehicles may be busy, "
+"charging, or offline. It recovers on its own once a vehicle takes it; you "
+"can also check the vehicles in the dispatch system."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Not connected"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Not connected yet"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "Not resolved"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Not resolved yet"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__status_line
+msgid "Now"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Odoo address"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid ""
+"On the right is the station the vehicle goes to. Vehicles load and unload "
+"there by default; any other action is shown."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Once mapped, these transport tasks are dispatched again on their own."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Once the dispatch system is connected, stock transfers show up here."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Only transport managers can change these settings."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__open
+msgid "Open"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_id
+msgid "Open Exception"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_code
+msgid "Open Exception Code"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Open stock transfer"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Open them to see why and what to do."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "Open transport task"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Optional"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Other"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Password"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__primary_action
+msgid "Primary Action"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__priority
+msgid "Priority"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__stepper_html
+msgid "Progress"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Queued"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__raw_detail
+msgid "Raw details"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Ready stock transfers go to vehicles on their own, as soon as they are "
+"ready."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__reason_code
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Reason"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__reason_label
+msgid "Reason label"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason_text
+msgid "Reason text"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason_args
+msgid "Reason values"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Recent transport tasks"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Recovered on its own"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__odoo_ref
+msgid "Reference"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Refresh"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Required"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__resolved
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "Resolved"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__resolved_at
+msgid "Resolved at"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Retried"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Retry"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Retry all %s"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__retrying
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__retrying
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__retrying
+msgid "Retrying"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Retrying…"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__compensated
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__compensated
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__compensated
+msgid "Reversed"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Review"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Save"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Saved"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Secret"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.module.module,summary:base.module_odoo_agv
+msgid "Send stock transfers to AGVs and update stock when they deliver"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__seq
+msgid "Sequence"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_url,name:odoo_agv.action_agv_connection
+#: model:ir.actions.act_url,name:odoo_agv.action_agv_settings
+#: model:ir.actions.client,name:odoo_agv.action_agv_settings_page
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_settings
+msgid "Settings"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Show"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Show earlier"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Site code"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Something unexpected went wrong with this task: %s. You can retry; if it "
+"keeps happening, send the technical details to your administrator."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Station “%(station)s” doesn't support “%(operation)s”. Once the location "
+"mapping is fixed, the task is dispatched again."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid ""
+"Stations and actions come from the fleet map; only actions this station "
+"supports are listed. After saving, tasks stuck on this location are "
+"dispatched again."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__state
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Status"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state_label
+msgid "Status text"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Still didn't work: %s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Stock updated"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__posting_failed
+msgid "Stock wasn't updated"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_attention
+msgid "Stuck transport tasks show up here. Open one to fix it."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "System"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__internal_error
+msgid "System error"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__task_id
+msgid "Task"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Technical details"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_location_map
+msgid "Tell the vehicles which fleet station each warehouse location is."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system account or password is wrong. Check them in Settings."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system confirmed delivery. Recovered on its own."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "The dispatch system didn't accept this task."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system didn't accept this task. There may be no route between "
+"the stations, or no vehicle available."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system found this order again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "The dispatch system isn't connected yet"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system isn't responding. Check the network and that the "
+"dispatch system is running."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system no longer has this task; it may have been cleaned up. "
+"Retry dispatches it again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The dispatch system withdrew this task. Retry dispatches it again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "The fleet map has no station “%s”"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "The fleet map has no station “%s”."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid ""
+"The stock transfer is no longer ready; a new task is created when it is "
+"ready again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was cancelled in Inventory"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was changed during transport: %s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was deleted"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was done by hand in Inventory"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was done in Inventory, so no vehicle is needed"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The system is working on this task. Try again in a few seconds."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "The task was cancelled"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The transfer was edited during transport. Check it, then retry; retry only "
+"updates stock."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "The vehicle will stop and stock won't change. Cancel this task?"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_stock_picking_agv_task_uniq
+msgid "This AGV task has already been posted."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"This address doesn't point to the dispatch system. Check the address in "
+"Settings."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_odoo_location_uniq
+msgid "This location is already mapped. Each location maps to one station."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "This station doesn't support “%s”"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task doesn't need a retry."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task has already finished and can't be cancelled."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task is “%(current)s” and can't become “%(target)s”."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__occurred_at
+msgid "Time"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__timeline_html
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Timeline"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__name
+msgid "Title"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_location_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_short
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__to_state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "To"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_location
+msgid "To (path)"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Today"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Top-level location"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_stock_picking
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__picking_id
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Transfer"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__picking_changed
+msgid "Transfer route changed"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Transfer stations"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__conflict
+msgid "Transfer was edited"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__picking_not_ready
+msgid "Transfer was set back"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.actions.client,name:odoo_agv.action_agv_dashboard
+#: model:ir.module.module,shortdesc:base.module_odoo_agv
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_root
+#: model:res.groups.privilege,name:odoo_agv.privilege_odoo_agv
+msgid "Transport"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_settings
+msgid "Transport settings"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_state_label
+msgid "Transport status"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: model:ir.model,name:odoo_agv.model_agv_task
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__task_id
+msgid "Transport task"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_count
+msgid "Transport task count"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_task_event
+msgid "Transport task event"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_exception
+msgid "Transport task issue"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task_all
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__task_count
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_ids
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_tasks
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Transport tasks"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.actions.server,name:odoo_agv.ir_cron_agv_tick_ir_actions_server
+msgid "Transport: scan, dispatch, follow, update stock"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__event_type
+msgid "Type"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Unload"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__unload_label
+msgid "Unload Label"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Update stock on delivery"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__posting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__posting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__posting
+msgid "Updating stock"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Updating stock again"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Updating stock did not finish"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Updating stock failed and was rolled back"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "Used"
+msgstr ""
+
+#. module: odoo_agv
+#: model:res.groups,name:odoo_agv.group_agv_user
+msgid "User"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__vehicle
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__dispatched
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__dispatched
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__dispatched
+msgid "Vehicle assigned"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Vehicle here"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Vehicles may be offline, in the wrong place, or unable to reach these "
+"stations. It is dispatched on its own once a vehicle is available; you can "
+"also check the vehicles in the dispatch system."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "WH/Stock"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting another operation"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Waiting for a mapping"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__created
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__created
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__created
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Waiting for vehicle"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__location_id
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_search
+msgid "Warehouse location"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__odoo_location
+msgid "Warehouse location (path)"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_all
+msgid ""
+"When a receipt, delivery or internal transfer is ready in Inventory, a "
+"transport task appears here."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"When a receipt, delivery or internal transfer is ready in Inventory, it "
+"shows up here."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__load_operation
+msgid "When loading"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "When loading here"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__unload_operation
+msgid "When unloading"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "When unloading here"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__actor_label
+msgid "Who"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_reason
+msgid "Why it stopped"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Work stations"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__operation_invalid
+msgid "Wrong load or unload action"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Yesterday"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "checked %s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "destination changed from “%(old)s” to “%(new)s”"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "loading"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "loading: %s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "pick-up changed from “%(old)s” to “%(new)s”"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "picking_id"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "unloading"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "unloading: %s"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"“%s” has no fleet station yet. Once the location mapping is set, the task is"
+" dispatched again."
+msgstr ""

@@ -1,4 +1,3 @@
-"""Link existing location mappings and tasks to real stock.location records."""
 from odoo import SUPERUSER_ID, api
 
 

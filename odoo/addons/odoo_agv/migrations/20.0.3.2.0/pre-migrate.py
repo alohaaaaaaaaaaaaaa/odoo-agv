@@ -1,10 +1,3 @@
-"""设置 is now a client page; the old settings window action becomes a redirect.
-
-Odoo cannot change a record's action type in place, so drop the old
-act_window and let the data file recreate the xml id as an act_url.
-"""
-
-
 def migrate(cr, version):
     cr.execute(
         "SELECT res_id FROM ir_model_data WHERE module = 'odoo_agv' AND name = 'action_agv_settings' "

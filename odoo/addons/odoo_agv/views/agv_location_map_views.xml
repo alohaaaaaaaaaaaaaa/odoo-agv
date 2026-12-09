@@ -4,59 +4,58 @@
         <field name="name">agv.location.map.list</field>
         <field name="model">agv.location.map</field>
         <field name="arch" type="xml">
-            <list string="库位对照" class="agv-list agv-map-list">
-                <field name="odoo_location" string="仓库库位"/>
-                <field name="rcs_location" string="车队站点"/>
-                <field name="load_label" string="在这里装货时"/>
-                <field name="unload_label" string="在这里卸货时"/>
-                <field name="task_count" string="用过" optional="show"/>
+            <list string="Location mapping" class="agv-list agv-map-list">
+                <field name="odoo_location" string="Warehouse location"/>
+                <field name="rcs_location" string="Fleet station"/>
+                <field name="load_label" string="When loading here"/>
+                <field name="unload_label" string="When unloading here"/>
+                <field name="task_count" string="Used" optional="show"/>
             </list>
         </field>
     </record>
 
-    <!-- 从库位对照页点开：一个弹出的分组面板，保存就生效 -->
     <record id="view_agv_location_map_form" model="ir.ui.view">
         <field name="name">agv.location.map.form</field>
         <field name="model">agv.location.map</field>
         <field name="arch" type="xml">
-            <form string="库位对照" class="agv-map-sheet">
+            <form string="Location mapping" class="agv-map-sheet">
                 <sheet>
                     <section class="agv-set-group">
                         <div class="agv-set-row">
-                            <span class="agv-set-key">仓库库位</span>
-                            <field name="location_id" nolabel="1" placeholder="选择"
+                            <span class="agv-set-key">Warehouse location</span>
+                            <field name="location_id" nolabel="1" placeholder="Choose"
                                    options="{'no_create': True, 'no_open': True}"/>
                         </div>
                         <div class="agv-set-row" invisible="location_id">
-                            <span class="agv-set-key">或库位路径</span>
+                            <span class="agv-set-key">Or location path</span>
                             <field name="odoo_location" nolabel="1" placeholder="WH/Stock"/>
                         </div>
                         <div class="agv-set-row">
-                            <span class="agv-set-key">车队站点</span>
-                            <field name="rcs_location" nolabel="1" widget="agv_rcs_location" placeholder="选择"/>
+                            <span class="agv-set-key">Fleet station</span>
+                            <field name="rcs_location" nolabel="1" widget="agv_rcs_location" placeholder="Choose"/>
                         </div>
                     </section>
 
-                    <div class="agv-set-label">车辆在这里</div>
+                    <div class="agv-set-label">Vehicle here</div>
                     <section class="agv-set-group">
                         <div class="agv-set-row">
-                            <span class="agv-set-key">装货时</span>
+                            <span class="agv-set-key">When loading</span>
                             <field name="load_operation" nolabel="1" widget="agv_rcs_operation"
                                    options="{'station_field': 'rcs_location', 'prefer': 'Load cargo'}"/>
                         </div>
                         <div class="agv-set-row">
-                            <span class="agv-set-key">卸货时</span>
+                            <span class="agv-set-key">When unloading</span>
                             <field name="unload_operation" nolabel="1" widget="agv_rcs_operation"
                                    options="{'station_field': 'rcs_location', 'prefer': 'Unload cargo'}"/>
                         </div>
                     </section>
-                    <p class="agv-set-foot">站点和动作来自车队地图，只会列出这个站点支持的动作。保存后，因为这个库位卡住的搬运单会自动重新派车。</p>
+                    <p class="agv-set-foot">Stations and actions come from the fleet map; only actions this station supports are listed. After saving, tasks stuck on this location are dispatched again.</p>
                 </sheet>
                 <footer>
-                    <button string="保存" special="save" class="btn btn-primary"/>
-                    <button string="取消" special="cancel" class="btn btn-secondary"/>
-                    <button name="action_delete" type="object" string="删除" class="btn btn-link agv-danger-link ms-auto"
-                            invisible="not id" confirm="删除后，用到这个库位的新搬运单会停在「库位还没对照」。确定删除？"/>
+                    <button string="Save" special="save" class="btn btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn btn-secondary"/>
+                    <button name="action_delete" type="object" string="Delete" class="btn btn-link agv-danger-link ms-auto"
+                            invisible="not id" confirm="New transport tasks using this location will stop at “Location not mapped yet”. Delete this mapping?"/>
                 </footer>
             </form>
         </field>
@@ -67,27 +66,25 @@
         <field name="model">agv.location.map</field>
         <field name="arch" type="xml">
             <search>
-                <field name="odoo_location" string="仓库库位"/>
-                <field name="rcs_location" string="车队站点"/>
+                <field name="odoo_location" string="Warehouse location"/>
+                <field name="rcs_location" string="Fleet station"/>
             </search>
         </field>
     </record>
 
-    <!-- 库位对照页（static/src/lists） -->
     <record id="action_agv_location_map_page" model="ir.actions.client">
-        <field name="name">库位对照</field>
+        <field name="name">Location mapping</field>
         <field name="tag">odoo_agv.map_page</field>
     </record>
 
-    <!-- 列表视图，供按条件筛选的跳转使用 -->
     <record id="action_agv_location_map" model="ir.actions.act_window">
-        <field name="name">库位对照</field>
+        <field name="name">Location mapping</field>
         <field name="res_model">agv.location.map</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_agv_location_map_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">还没有库位对照</p>
-            <p>告诉车辆：仓库里的每个库位，对应车队地图上的哪个站点。</p>
+            <p class="o_view_nocontent_smiling_face">No location mappings yet</p>
+            <p>Tell the vehicles which fleet station each warehouse location is.</p>
         </field>
     </record>
 </odoo>

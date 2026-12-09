@@ -4,8 +4,6 @@ from odoo.tests.common import TransactionCase
 
 @tagged("post_install", "-at_install")
 class TestViews(TransactionCase):
-    """The curated views must exist; a missing view silently falls back to the
-    auto-generated form, which dumps every field on the user."""
 
     def test_task_form_is_curated(self):
         view = self.env.ref("odoo_agv.view_agv_task_form")
@@ -18,7 +16,6 @@ class TestViews(TransactionCase):
         self.assertIn("agv-card", view.arch)
 
     def test_exceptions_are_handled_on_the_task(self):
-        """需要处理 opens stuck tasks; the fix lives on the task form."""
         action = self.env.ref("odoo_agv.action_agv_task_attention")
         self.assertEqual(action.res_model, "agv.task")
         form = self.env.ref("odoo_agv.view_agv_task_form")

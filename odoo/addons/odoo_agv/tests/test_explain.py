@@ -2,22 +2,21 @@ from odoo.tests.common import TransactionCase
 
 
 class TestExplain(TransactionCase):
-    """Every message the warehouse sees must be actionable, never raw JSON."""
 
     def _explain(self, code, detail):
         return self.env["agv.task"]._explain(code, detail)
 
     def test_bad_credentials(self):
         text = self._explain("rcs_unavailable", "POST /api/auth/login -> 401 Unauthorized")
-        self.assertIn("账号或密码", text)
+        self.assertIn("account or password", text)
 
     def test_timeout(self):
         text = self._explain("rcs_unavailable", "HTTPSConnectionPool: Read timed out")
-        self.assertIn("没有响应", text)
+        self.assertIn("isn't responding", text)
 
     def test_connection_refused(self):
         text = self._explain("rcs_unavailable", "ConnectionError: connection refused")
-        self.assertIn("连不上", text)
+        self.assertIn("Can't reach", text)
 
     def test_wrong_operation_names_the_station(self):
         text = self._explain(

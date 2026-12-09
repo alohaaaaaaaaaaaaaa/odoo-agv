@@ -1,8 +1,3 @@
-// 搬运 · 界面样式
-// 原则：表面保持安静的中性色；颜色只表示状态，并与 RCS-Web 一致
-//（执行中=蓝、完成=绿、需要处理=琥珀、停止=灰）。所有规则都限定在本插件的
-// 容器里，不影响 Odoo 其他模块。
-
 $agv-text: #151a21;
 $agv-text-2: #4a5361;
 $agv-muted: #6b7480;
@@ -28,8 +23,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     color: $fg;
     background: $bg;
 }
-
-// ---- 状态 -------------------------------------------------------------
 
 %agv-state-pill {
     display: inline-flex;
@@ -81,8 +74,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     &.is-big { width: 24px; }
 }
-
-// ---- 今天 -------------------------------------------------------------
 
 .agv-dashboard {
     height: 100%;
@@ -141,7 +132,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     .agv-spin { animation: agv-spin 0.8s linear infinite; }
 
-    // 一句话横幅
     .agv-banner {
         width: 100%;
         display: flex;
@@ -186,7 +176,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         .agv-banner-go { flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
     }
 
-    // 三个数字放在一张卡里
     .agv-stats {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -258,7 +247,7 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     .agv-row {
         width: 100%;
         display: grid;
-        grid-template-columns: 10px minmax(0, 1.4fr) minmax(0, 1fr) auto 64px;
+        grid-template-columns: 10px minmax(0, 1.2fr) minmax(0, 1fr) 132px 112px;
         align-items: center;
         gap: 14px;
         padding: 12px 20px;
@@ -297,7 +286,7 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .agv-row-goods { font-size: 13px; color: $agv-text-2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .agv-row-state { @extend %agv-state-pill; }
+    .agv-row-state { @extend %agv-state-pill; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
     .agv-row-side { font-size: 12.5px; color: $agv-muted; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .agv-row-chev { color: $agv-faint; }
 
@@ -314,9 +303,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         i { font-size: 26px; color: $agv-faint; margin-bottom: 4px; }
         b { font-size: 14px; font-weight: 500; color: $agv-text; }
     }
-
-
-
 
     .skel {
         display: inline-block;
@@ -341,8 +327,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 @keyframes agv-spin { to { transform: rotate(360deg); } }
 @keyframes agv-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-// ---- 卡片 -------------------------------------------------------------
 
 .agv-kanban {
     .o_kanban_renderer {
@@ -409,8 +393,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     .agv-card-time { flex: none; font-variant-numeric: tabular-nums; }
 }
 
-// ---- 列表 -------------------------------------------------------------
-
 .agv-list {
     .o_list_table {
         thead th {
@@ -423,8 +405,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         .badge { font-weight: 500; border-radius: 6px; padding: 4px 8px; }
     }
 }
-
-// ---- 详情 -------------------------------------------------------------
 
 .agv-form {
     .o_form_sheet_bg { background: $agv-surface-2; }
@@ -497,7 +477,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     .agv-callout-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }
 
-    // 进度条：五步
     .agv-stepper {
         display: flex;
         margin: 4px 0 24px;
@@ -598,7 +577,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     .agv-section-title { margin: 28px 0 12px; font-size: 14px; font-weight: 600; color: $agv-text; }
 
-    // 经过：竖向时间线，最新在上
     .agv-timeline { padding-left: 4px; }
 
     .agv-tl-item {
@@ -674,7 +652,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     .agv-hint { font-size: 13px; color: $agv-muted; }
 
-    // 库位对照
     &.agv-map-form .o_form_sheet { max-width: 640px; }
     .agv-form-lead { margin: 0 0 18px; font-size: 14px; color: $agv-text-2; }
 
@@ -711,8 +688,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         .agv-map-pair .agv-arrow { display: none; }
     }
 }
-
-// ---- 设置：分组列表，改了就存 -------------------------------------------
 
 .agv-settings {
     height: 100%;
@@ -791,7 +766,7 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
             border-top: 1px solid $agv-line;
         }
 
-        &:not(.is-two) > span:first-child { flex: none; width: 112px; }
+        &:not(.is-two) > span:first-child { flex: none; min-width: 112px; white-space: nowrap; }
 
         input:not([type="checkbox"]) {
             flex: 1;
@@ -888,7 +863,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         &:disabled { color: $agv-faint; cursor: default; }
     }
 
-    // 列表页：两行一项
     .agv-page-head {
         display: flex;
         align-items: center;
@@ -951,7 +925,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
     }
 
-    // 库位对照：左边库位，右边站点，像设置里的「名称 …… 值」
     .agv-map-cols {
         display: flex;
         justify-content: space-between;
@@ -1007,8 +980,6 @@ $agv-ease: cubic-bezier(0.22, 1, 0.36, 1);
         &.is-on { opacity: 1; transform: translate(-50%, 0); }
     }
 }
-
-// ---- 库位对照：弹出的编辑面板 --------------------------------------------
 
 .modal:has(.agv-map-sheet) .modal-dialog { max-width: 520px; }
 .modal:has(.agv-map-sheet) .modal-body { background: $agv-surface-2; }

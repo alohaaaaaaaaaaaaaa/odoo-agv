@@ -209,7 +209,6 @@ odoo/addons/odoo_agv/   the addon (the folder delivered to customers)
   tests/                tests
 docker/                 local development environment
 scripts/                demo seed, screenshots, smoke test
-docs/                   RCS-Web order notification documentation
 ```
 
 LGPL-3.0 License (Copyright (C) 2026 Elton Pang). See [LICENSE](LICENSE); the underlying GPL-3.0 text is in [COPYING](COPYING).

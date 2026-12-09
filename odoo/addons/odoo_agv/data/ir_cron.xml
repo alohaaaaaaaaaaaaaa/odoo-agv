@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="ir_cron_agv_tick" model="ir.cron">
-        <field name="name">AGV 执行层：扫描 / 派单 / 推进 / 过账</field>
+        <field name="name">Transport: scan, dispatch, follow, update stock</field>
         <field name="model_id" ref="model_agv_task"/>
         <field name="state">code</field>
         <field name="code">model._cron_tick()</field>
@@ -10,7 +10,7 @@
         <field name="active" eval="True"/>
     </record>
     <record id="action_agv_dashboard" model="ir.actions.client">
-        <field name="name">搬运</field>
+        <field name="name">Transport</field>
         <field name="tag">odoo_agv.dashboard</field>
     </record>
 </odoo>

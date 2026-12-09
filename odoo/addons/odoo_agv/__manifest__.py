@@ -1,7 +1,7 @@
 {
-    "name": "搬运",
-    "summary": "把 Odoo 的单据交给车辆搬运，搬完把库存更新回去",
-    "version": "20.0.3.6.0",
+    "name": "Transport",
+    "summary": "Send stock transfers to AGVs and update stock when they deliver",
+    "version": "20.0.4.0.0",
     "category": "Inventory/Inventory",
     "license": "LGPL-3",
     "depends": ["stock", "bus"],

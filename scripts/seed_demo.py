@@ -1,11 +1,3 @@
-"""Create the small, repeatable AGV demo dataset in a fresh Odoo database.
-
-Run through Odoo shell:
-  docker compose run --rm -T odoo odoo shell -d agv_demo --stop-after-init < scripts/seed_demo.py
-
-The script refuses to run twice. It is deliberately separate from the normal
-Odoo database used for development.
-"""
 import os
 
 from odoo import fields
@@ -13,6 +5,12 @@ from odoo import fields
 params = env["ir.config_parameter"].sudo()
 if env["stock.picking"].search_count([("origin", "=", "AGV-DEMO")]):
     raise SystemExit("AGV demo seed already exists in this database")
+
+lang = os.environ.get("DEMO_LANG", "en_US")
+if lang != "en_US":
+    env["res.lang"]._activate_lang(lang)
+    env["ir.module.module"].search([("name", "=", "odoo_agv")])._update_translations([lang], overwrite=True)
+env.ref("base.user_admin").partner_id.lang = lang
 
 company = env.company
 company.write({"name": "AGV Demo"})
@@ -32,7 +30,6 @@ destination = env["stock.location"].create({
     "location_id": stock.id,
     "usage": "internal",
 })
-# Deliberately left without a mapping: this is the demo's real exception case.
 unmapped = env["stock.location"].create({
     "name": "No Mapping",
     "location_id": stock.id,
@@ -66,8 +63,6 @@ for code, name, qty in (
     env["stock.quant"]._update_available_quantity(product, stock, qty)
     products[code] = product
 
-# Locations on the RCS demo map. Each side uses its own operation; the plugin
-# uses the source mapping's load operation and the target mapping's unload one.
 def map_location(location, station):
     env["agv.location.map"].create({
         "location_id": location.id,
@@ -89,7 +84,6 @@ params.set_str("odoo_agv.site_code", os.environ.get("DEMO_RCS_SITE", "site-001")
 params.set_str("odoo_agv.odoo_url", os.environ.get("DEMO_ODOO_URL", "http://host.docker.internal:8069"))
 params.set_bool("odoo_agv.auto_dispatch", True)
 params.set_bool("odoo_agv.posting_enabled", True)
-params.set_int("odoo_agv.poll_seconds", 5)
 
 def make_picking(ptype, src, dest, product, qty, origin, confirm):
     picking = env["stock.picking"].create({
@@ -111,12 +105,10 @@ def make_picking(ptype, src, dest, product, qty, origin, confirm):
         picking.action_assign()
     return picking
 
-# The one ready order: the plugin will turn this into an AGV task and dispatch.
 ready = make_picking(
     picking_type_internal, stock, destination, products["DEMO-001"], 2,
     "AGV-DEMO", True,
 )
-# Draft orders for the customer to try without immediately creating extra work.
 draft_in = make_picking(
     picking_type_in, vendors, stock, products["DEMO-002"], 8,
     "AGV-DEMO", False,
@@ -129,8 +121,6 @@ draft_transfer = make_picking(
     picking_type_internal, stock, destination, products["DEMO-002"], 3,
     "AGV-DEMO", False,
 )
-# Another real exception: a station with no mapping. The plugin records it as
-# "库位还没对照" without calling RCS-Web, so the demo can show the recovery path.
 exception_picking = make_picking(
     picking_type_internal, stock, unmapped, products["DEMO-002"], 1,
     "AGV-DEMO", True,
@@ -141,8 +131,6 @@ if line:
     task = env["agv.task"].create_from_picking(exception_picking, line)
     TaskEngine(env).dispatch_one(task)
 
-# A finished history row: post a real stock move through the plugin's posting
-# path, then create the matching displayed task state.
 history_picking = make_picking(
     picking_type_internal, stock, destination, products["DEMO-003"], 1,
     "AGV-DEMO-HISTORY", True,
@@ -169,7 +157,6 @@ if history_line:
         "actor": "system",
     })
 
-# A cancelled history row: the vehicle order was cancelled before dispatch.
 cancel_picking = make_picking(
     picking_type_internal, stock, destination, products["DEMO-001"], 1,
     "AGV-DEMO-CANCELLED", True,

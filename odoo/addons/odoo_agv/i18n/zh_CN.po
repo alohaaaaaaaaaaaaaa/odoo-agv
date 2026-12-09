@@ -1,0 +1,2230 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* odoo_agv
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 16:38+0000\n"
+"PO-Revision-Date: 2026-12-08 16:38+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: zh_CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%(fixed)s are back on track. %(stuck)s still failed. Open them to see why."
+msgstr "%(fixed)s 张已经恢复，%(stuck)s 张还是没成功，点开看原因。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(goods)s and %(count)s more"
+msgstr "%(goods)s 等 %(count)s 种"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(location)s → %(station)s; both actions are supported"
+msgstr "%(location)s → %(station)s，装卸动作都可用"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(station)s doesn't support %(bad)s. This station can: %(names)s"
+msgstr "%(station)s 不支持%(bad)s。这个站点可以：%(names)s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(vehicle)s is on its way to %(place)s"
+msgstr "%(vehicle)s 正在赶往 %(place)s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%(vehicle)s is taking it to %(place)s"
+msgstr "%(vehicle)s 正在送往 %(place)s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%(when)s “%(operation)s”"
+msgstr "%(when)s「%(operation)s」"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "%s cancelled the task"
+msgstr "%s 取消了搬运单"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "%s retried"
+msgstr "%s 重试"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s transport tasks are back on track."
+msgstr "%s 张搬运单已经恢复。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "%s transport tasks are stuck"
+msgstr "%s 张搬运单卡住了"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "%s transport tasks are waiting for you. Open one to dispatch it."
+msgstr "%s 张搬运单在等你派车，点开单子可以手动派车。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "%s transport tasks waiting"
+msgstr "%s 张搬运单在等"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "%s transport tasks waiting on this location were dispatched again"
+msgstr "%s 张因这个库位卡住的搬运单已经重新派车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s units"
+msgstr "%s 件"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "%s vehicles"
+msgstr "%s 辆车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%s. It recovers on its own once a vehicle takes it; you can also check the "
+"vehicles in the dispatch system."
+msgstr "%s。有车接单后会自动恢复；也可以去调度系统看看车辆状态。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s. Retry keeps following the same order; no vehicle is sent twice."
+msgstr "%s。重试会继续跟踪，不会重复派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"%s. Retry withdraws the old dispatch order and dispatches on the new route."
+msgstr "%s。重试会撤回原来的调度订单，按新路线重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid ""
+"%s; couldn't reach the dispatch system, check there that the vehicle has "
+"stopped"
+msgstr "%s（没能通知调度系统，请到调度系统确认车辆已停止）"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "%s; the vehicle was told to stop"
+msgstr "%s，已通知车辆停止"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+". With it, stock updates as soon as a vehicle delivers. Without it, things "
+"still work and are checked every minute."
+msgstr "。配好后，车一送到库存马上更新；没配也能用，每分钟会自动查一次。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "1 transport task is back on track."
+msgstr "1 张搬运单已经恢复。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "1 transport task is stuck"
+msgstr "1 张搬运单卡住了"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "1 transport task is waiting for you. Open it to dispatch it."
+msgstr "1 张搬运单在等你派车，点开单子可以手动派车。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "1 transport task waiting"
+msgstr "1 张搬运单在等"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "1 transport task waiting on this location was dispatched again"
+msgstr "1 张因这个库位卡住的搬运单已经重新派车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "1 unit"
+msgstr "1 件"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "1 vehicle"
+msgstr "1 辆车"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid ""
+"<b>Auto-dispatch is paused</b>\n"
+"                            <span>This task won't be sent to a vehicle automatically. Dispatch it now, or turn auto-dispatch back on in Settings.</span>"
+msgstr ""
+"<b>自动派车已暂停</b>\n                            "
+"<span>这单不会自动交给车辆。可以现在手动派车，或者到设置里打开自动派车。</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-empty\" invisible=\"vehicle\">Not assigned yet</span>"
+msgstr "<span class=\"agv-fact-empty\" invisible=\"vehicle\">还没分配</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Created</span>"
+msgstr "<span class=\"agv-fact-label\">建单</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Goods</span>"
+msgstr "<span class=\"agv-fact-label\">搬什么</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Handled by</span>"
+msgstr "<span class=\"agv-fact-label\">处理人</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Resolved at</span>"
+msgstr "<span class=\"agv-fact-label\">解决时间</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Route</span>"
+msgstr "<span class=\"agv-fact-label\">路线</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Status</span>"
+msgstr "<span class=\"agv-fact-label\">状态</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "<span class=\"agv-fact-label\">Transport tasks</span>"
+msgstr "<span class=\"agv-fact-label\">搬运单</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span class=\"agv-fact-label\">Vehicle</span>"
+msgstr "<span class=\"agv-fact-label\">车辆</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Fleet station</span>"
+msgstr "<span class=\"agv-set-key\">车队站点</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Or location path</span>"
+msgstr "<span class=\"agv-set-key\">或库位路径</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">Warehouse location</span>"
+msgstr "<span class=\"agv-set-key\">仓库库位</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">When loading</span>"
+msgstr "<span class=\"agv-set-key\">装货时</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "<span class=\"agv-set-key\">When unloading</span>"
+msgstr "<span class=\"agv-set-key\">卸货时</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_picking_form_agv
+msgid "<span class=\"o_stat_text\">Transport</span>"
+msgstr "<span class=\"o_stat_text\">搬运</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch attempts</span>"
+msgstr "<span>派单次数</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch order</span>"
+msgstr "<span>调度订单</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Dispatch status</span>"
+msgstr "<span>调度状态</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Internal ID</span>"
+msgstr "<span>内部编号</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Last checked</span>"
+msgstr "<span>最后查询</span>"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "<span>Last error</span>"
+msgstr "<span>最后错误</span>"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"A load or unload action in the location mapping isn't supported by its "
+"station. Once the mapping is fixed, the task is dispatched again."
+msgstr "库位对照里的装卸动作，车队地图上的站点不支持。改好库位对照后会自动重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "A vehicle is available. Dispatching again."
+msgstr "有车可用了，自动重新派车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "A vehicle took the order. Recovered on its own."
+msgstr "车辆已接单，自动恢复"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "A vehicle was already dispatched for this task."
+msgstr "这单已经派过车了。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_id
+msgid "AGV Task"
+msgstr "搬运单编号"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Account"
+msgstr "账号"
+
+#. module: odoo_agv
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task
+msgid "Active transport tasks"
+msgstr "进行中的搬运单"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__actor
+msgid "Actor"
+msgstr "操作者"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Add location"
+msgstr "添加库位"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Add the dispatch system address and account to connect."
+msgstr "填写调度系统的地址和账号后会自动连接。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"Add the dispatch system address and account, and ready transfers go to "
+"vehicles on their own."
+msgstr "填好调度系统的地址和账号，库存单据就会自动交给车辆搬运。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Address"
+msgstr "地址"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "After delivery, validate the transfer in Inventory yourself."
+msgstr "送达后需要在库存里手动完成单据。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "All"
+msgstr "全部"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "All %s"
+msgstr "全部 %s"
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_attention
+msgid "All good"
+msgstr "一切正常"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "All transport tasks"
+msgstr "全部搬运单"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Already posted; the duplicate was ignored"
+msgstr "重复过账已忽略"
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Arrive only"
+msgstr "只到达"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Assigned"
+msgstr "已派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__auto_dispatch
+msgid "Auto Dispatch"
+msgstr "自动派车"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Auto-dispatch"
+msgstr "自动派车"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch is paused"
+msgstr "自动派车已暂停"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Auto-dispatch is paused. Dispatch it yourself."
+msgstr "自动派车已暂停，等你派车"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch on"
+msgstr "自动派车中"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Auto-dispatch paused"
+msgstr "自动派车已暂停"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Automation"
+msgstr "自动化"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "By reason"
+msgstr "按原因"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "By status"
+msgstr "按状态"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "By vehicle"
+msgstr "按车辆"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__can_dispatch
+msgid "Can Dispatch"
+msgstr "可以派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__can_retry
+msgid "Can Retry"
+msgstr "可以重试"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Can't connect"
+msgstr "连不上"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__rcs_unavailable
+msgid "Can't reach the dispatch system"
+msgstr "连不上调度系统"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Can't reach the dispatch system. Check the address and the network."
+msgstr "连不上调度系统，请检查地址和网络。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Can't read the fleet map. You can type the value for now."
+msgstr "读不到车队地图，可以先手动填写"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Can't read the fleet map: %s"
+msgstr "读不到车队地图：%s"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Cancel task"
+msgstr "取消搬运"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__cancelled
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__cancelled
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__cancelled
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Cancelled"
+msgstr "已取消"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled by hand"
+msgstr "人工取消"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Cancelled by hand. Couldn't reach the dispatch system: check there that the "
+"vehicle has stopped."
+msgstr "人工取消（没能通知调度系统，请到调度系统确认车辆已停止）"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled by hand. The vehicle was told to stop."
+msgstr "人工取消，已通知车辆停止"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Cancelled. Stock was not changed."
+msgstr "已取消，库存没有变动"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Charge"
+msgstr "充电"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Charging stations"
+msgstr "充电站"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Check again"
+msgstr "重新检查"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Check connection"
+msgstr "检查连接"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Checking…"
+msgstr "正在检查…"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Choose"
+msgstr "选择"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Connect"
+msgstr "去连接"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Connected"
+msgstr "已连接"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copied"
+msgstr "已复制"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copy dispatch system setting"
+msgstr "复制调度系统配置"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Copy this line"
+msgstr "复制下面这行"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Couldn't withdraw the old dispatch order. The vehicle may still be on the "
+"old route. Try again later."
+msgstr "没能撤回原来的调度订单，车辆可能还在按旧路线走。请稍后再试。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Create an account in the dispatch system just for Odoo, with permission to "
+"create orders. Leave the site code empty if there is only one site."
+msgstr "建议在调度系统里为 Odoo 单独建一个能下单的账号。只有一个现场时，现场编码留空。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__when
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Created"
+msgstr "建单"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__create_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__create_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__create_date
+msgid "Created on"
+msgstr "创建时间"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Cut"
+msgstr "切割"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Delete"
+msgstr "删除"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__confirmed
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__confirmed
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__confirmed
+msgid "Delivered"
+msgstr "已送达"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered to “%(old)s” on the original route, but the stock transfer's "
+"destination was changed to “%(new)s”. Change the destination back in "
+"Inventory and retry, or cancel this task and handle the transfer by hand."
+msgstr ""
+"货已按原路线送到「%(old)s」，但库存单据的目的地被改成了「%(new)s」。请在库存里把目的地改回去后重试；或者取消这单，在库存里手动"
+"处理。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered, but stock wasn't updated. Retry only updates stock; no vehicle is"
+" sent again."
+msgstr "货已送达，但库存没有更新成功。重试只会更新库存，不会再派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Delivered, but the stock transfer was changed to “%s” during transport, so "
+"stock can't be updated. Set the transfer back to Ready in Inventory, or "
+"validate it there, then retry."
+msgstr "货已送达，但库存单据在搬运途中被改成了「%s」，现在不能入账。请在库存里把单据重新确认到「就绪」，或直接在库存里完成它；之后点重试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivered. Updating stock now."
+msgstr "货已送达，马上更新库存"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__detail
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_detail
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Details"
+msgstr "说明"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Dispatch"
+msgstr "去派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_attempt
+msgid "Dispatch attempts"
+msgstr "派单次数"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Dispatch now"
+msgstr "现在派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_order
+msgid "Dispatch order"
+msgstr "调度订单"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__rcs_state
+msgid "Dispatch status"
+msgstr "调度状态"
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Dispatch system"
+msgstr "调度系统"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_failed
+msgid "Dispatch system didn't accept it"
+msgstr "调度系统没接单"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
+msgid "Dispatch system lost it"
+msgstr "调度系统找不到这单"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Dispatch system not connected"
+msgstr "未连接调度系统"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Dispatch system notifications"
+msgstr "调度系统通知"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_withdrawn
+msgid "Dispatch system withdrew it"
+msgstr "调度系统撤单了"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Dispatched again"
+msgstr "已重新派车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Dispatching again"
+msgstr "重新派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_settings__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__display_name
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__posted
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__posted
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__posted
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Done"
+msgstr "已完成"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Done today"
+msgstr "今天完成"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Done. Stock is updated."
+msgstr "已完成，库存已更新"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Draft"
+msgstr "草稿"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Drill"
+msgstr "钻孔"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Enter an Odoo address the dispatch system can reach, then paste the copied "
+"line into the dispatch system's"
+msgstr "Odoo 地址填调度系统能访问到的地址，然后把复制的内容填到调度系统的"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__seq
+msgid "Event count"
+msgstr "记录数"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__event_ids
+msgid "Events"
+msgstr "事件"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception_history
+msgid ""
+"Every time a transport task gets stuck and is handled, it's recorded here."
+msgstr "每次搬运单卡住和被处理的经过会记在这里。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Everything is resolved"
+msgstr "全部都解决了"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Fire doors"
+msgstr "防火门"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Fix location mapping"
+msgstr "去改库位对照"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Fixed, retry"
+msgstr "已改好，重试"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__rcs_location
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_search
+msgid "Fleet station"
+msgstr "车队站点"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Following the dispatch order again"
+msgstr "继续跟踪调度订单"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_location_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_short
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__from_state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "From"
+msgstr "从"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__source_location
+msgid "From (path)"
+msgstr "从（路径）"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__goods
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Goods"
+msgstr "搬什么"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__claimed_by
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Handled by"
+msgstr "处理人"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Happened at"
+msgstr "发生时间"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Hide"
+msgstr "隐藏"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__action_taken
+msgid "How it was handled"
+msgstr "怎么处理的"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_settings__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__id
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__id
+msgid "ID"
+msgstr "ID"
+
+#. module: odoo_agv
+#: model:ir.model.fields,help:odoo_agv.field_stock_picking__agv_task_id
+msgid ""
+"Idempotency key for the AGV posting. Set exactly once, at the end of a "
+"successful posting, inside the same transaction."
+msgstr "搬运过账的幂等键。只在过账成功时、在同一个事务里写入一次。"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__claimed
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "In progress"
+msgstr "进行中"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state_since
+msgid "In this status since"
+msgstr "进入当前状态"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__transporting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__transporting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__transporting
+msgid "In transit"
+msgstr "搬运中"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__task_id
+msgid "Internal ID"
+msgstr "内部编号"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_code_stored
+msgid "Issue code"
+msgstr "卡住原因代码"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_exception_history
+#: model:ir.actions.client,name:odoo_agv.action_agv_exception_history_page
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Issue history"
+msgstr "处理记录"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__exception_ids
+msgid "Issues"
+msgstr "异常"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__write_uid
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__write_date
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__write_date
+msgid "Last Updated on"
+msgstr "最后更新时间"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__last_polled_at
+msgid "Last checked"
+msgstr "最后查询"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__last_error
+msgid "Last error"
+msgstr "最后错误"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Load"
+msgstr "装货"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__load_label
+msgid "Load Label"
+msgstr "装货动作"
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_location_map
+#: model:ir.actions.client,name:odoo_agv.action_agv_location_map_page
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "Location mapping"
+msgstr "库位对照"
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_location_map
+msgid "Location mapping: warehouse location to fleet station"
+msgstr "库位对照：仓库里的库位 → 车队地图上的站点"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__mapping_missing
+msgid "Location not mapped yet"
+msgstr "库位还没对照"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Looking for a vehicle"
+msgstr "正在找车"
+
+#. module: odoo_agv
+#: model:res.groups,name:odoo_agv.group_agv_manager
+msgid "Manager"
+msgstr "管理员"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Map"
+msgstr "对照"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Mapped"
+msgstr "已对照"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Mapping is correct"
+msgstr "对照正确"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "More"
+msgstr "更多"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__move_line_id
+msgid "Move line"
+msgstr "明细"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Moving now"
+msgstr "正在搬"
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_exception
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task_attention
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__exception
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__exception
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__exception
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_exceptions
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Needs attention"
+msgstr "需要处理"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "New location mapping"
+msgstr "新建库位对照"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "New secret"
+msgstr "换一个密钥"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"New transport tasks aren't dispatched on their own; dispatch them from the "
+"task. Tasks already on their way finish."
+msgstr "新的搬运单不会自动派车，可以在搬运单上手动派车。已派出的会继续完成。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid ""
+"New transport tasks using this location will stop at “Location not mapped "
+"yet”. Delete this mapping?"
+msgstr "删除后，用到这个库位的新搬运单会停在「库位还没对照」。确定删除？"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "New transport tasks wait in line and are dispatched once it's back."
+msgstr "新的搬运单会先排队，连上后自动派车。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"New transport tasks won't go to vehicles on their own. You can dispatch them"
+" from the task."
+msgstr "新的搬运单不会自动交给车辆，可以在单子里手动派车。"
+
+#. module: odoo_agv
+#: model:res.groups.privilege,placeholder:odoo_agv.privilege_odoo_agv
+msgid "No"
+msgstr "否"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No dispatch system address yet. Add it in Settings."
+msgstr "还没有填写调度系统地址，请在设置里填写。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception_history
+msgid "No issue history yet"
+msgstr "还没有处理记录"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_location_map
+msgid "No location mappings yet"
+msgstr "还没有库位对照"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"No progress for %(minutes)s minutes (%(state)s). Retry keeps following the "
+"same order; no vehicle is sent twice."
+msgstr "已经 %(minutes)s 分钟没有进展（%(state)s）。重试会继续跟踪，不会重复派车。"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__timeout
+msgid "No progress for too long"
+msgstr "太久没有进展"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No transport tasks need a retry."
+msgstr "没有需要重试的搬运单。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_all
+msgid "No transport tasks yet"
+msgstr "还没有搬运单"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__vehicle_unavailable
+msgid "No vehicle available"
+msgstr "没有可用的车"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No vehicle can take this task right now (%s)."
+msgstr "现在没有能接这单的车（%s）。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "No vehicle can take this task right now."
+msgstr "现在没有能接这单的车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"No vehicle has taken this task for %s minutes. All vehicles may be busy, "
+"charging, or offline. It recovers on its own once a vehicle takes it; you "
+"can also check the vehicles in the dispatch system."
+msgstr "已经 %s 分钟没有车接这单：可能所有车都在忙、没电，或者不在线。有车接单后会自动恢复；也可以去调度系统看看车辆状态。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Not connected"
+msgstr "未连接"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Not connected yet"
+msgstr "还没有连接过"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "Not resolved"
+msgstr "还没解决"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Not resolved yet"
+msgstr "还没解决"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__status_line
+msgid "Now"
+msgstr "现在"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Odoo address"
+msgstr "Odoo 地址"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid ""
+"On the right is the station the vehicle goes to. Vehicles load and unload "
+"there by default; any other action is shown."
+msgstr "右边是车辆去的站点。车辆默认在这里装货、卸货；做别的动作时会单独写出来。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Once mapped, these transport tasks are dispatched again on their own."
+msgstr "对照好之后，这些搬运单会自动重新派车。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Once the dispatch system is connected, stock transfers show up here."
+msgstr "连接调度系统后，库存单据会自动出现在这里。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Only transport managers can change these settings."
+msgstr "只有搬运管理员可以修改设置。"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__open
+msgid "Open"
+msgstr "待处理"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_id
+msgid "Open Exception"
+msgstr "当前异常"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_code
+msgid "Open Exception Code"
+msgstr "当前异常代码"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Open stock transfer"
+msgstr "打开库存单据"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Open them to see why and what to do."
+msgstr "点开就能看到原因和处理办法。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_form
+msgid "Open transport task"
+msgstr "打开搬运单"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Optional"
+msgstr "可选"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Other"
+msgstr "其他"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Password"
+msgstr "密码"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__primary_action
+msgid "Primary Action"
+msgstr "主要操作"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__priority
+msgid "Priority"
+msgstr "优先级"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__stepper_html
+msgid "Progress"
+msgstr "进度"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__quantity
+msgid "Quantity"
+msgstr "数量"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Queued"
+msgstr "等待派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__raw_detail
+msgid "Raw details"
+msgstr "原始信息"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid ""
+"Ready stock transfers go to vehicles on their own, as soon as they are "
+"ready."
+msgstr "库存单据备好货后，马上自动交给车辆搬运。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__reason_code
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+msgid "Reason"
+msgstr "原因"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__reason_label
+msgid "Reason label"
+msgstr "原因"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason_text
+msgid "Reason text"
+msgstr "原因"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__reason_args
+msgid "Reason values"
+msgstr "原因参数"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Recent transport tasks"
+msgstr "最近的搬运单"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Recovered on its own"
+msgstr "自动恢复"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__odoo_ref
+msgid "Reference"
+msgstr "单号"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Refresh"
+msgstr "刷新"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Required"
+msgstr "必填"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__state__resolved
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_search
+msgid "Resolved"
+msgstr "已解决"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__resolved_at
+msgid "Resolved at"
+msgstr "解决时间"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Retried"
+msgstr "重试"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Retry"
+msgstr "重试"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Retry all %s"
+msgstr "全部重试 %s"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__retrying
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__retrying
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__retrying
+msgid "Retrying"
+msgstr "重试中"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Retrying…"
+msgstr "正在重试…"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__compensated
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__compensated
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__compensated
+msgid "Reversed"
+msgstr "已撤销"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "Review"
+msgstr "去处理"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Save"
+msgstr "保存"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Saved"
+msgstr "已保存"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Secret"
+msgstr "密钥"
+
+#. module: odoo_agv
+#: model:ir.module.module,summary:base.module_odoo_agv
+msgid "Send stock transfers to AGVs and update stock when they deliver"
+msgstr "把 Odoo 的单据交给车辆搬运，搬完把库存更新回去"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__seq
+msgid "Sequence"
+msgstr "序号"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+#: model:ir.actions.act_url,name:odoo_agv.action_agv_connection
+#: model:ir.actions.act_url,name:odoo_agv.action_agv_settings
+#: model:ir.actions.client,name:odoo_agv.action_agv_settings_page
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_settings
+msgid "Settings"
+msgstr "设置"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Show"
+msgstr "显示"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Show earlier"
+msgstr "显示更早的记录"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Site code"
+msgstr "现场编码"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Something unexpected went wrong with this task: %s. You can retry; if it "
+"keeps happening, send the technical details to your administrator."
+msgstr "处理这单时出了意外的错误：%s。可以重试；如果一直这样，请把技术信息发给管理员。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Station “%(station)s” doesn't support “%(operation)s”. Once the location "
+"mapping is fixed, the task is dispatched again."
+msgstr "站点「%(station)s」不支持动作「%(operation)s」。改好库位对照后会自动重新派车。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid ""
+"Stations and actions come from the fleet map; only actions this station "
+"supports are listed. After saving, tasks stuck on this location are "
+"dispatched again."
+msgstr "站点和动作来自车队地图，只会列出这个站点支持的动作。保存后，因为这个库位卡住的搬运单会自动重新派车。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__state
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Status"
+msgstr "状态"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__state_label
+msgid "Status text"
+msgstr "状态文字"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "Still didn't work: %s"
+msgstr "还是没成功：%s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Stock updated"
+msgstr "库存已更新"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__posting_failed
+msgid "Stock wasn't updated"
+msgstr "库存没更新成功"
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_exception
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_attention
+msgid "Stuck transport tasks show up here. Open one to fix it."
+msgstr "有搬运单卡住时会出现在这里，点开就能处理。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "System"
+msgstr "系统"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__internal_error
+msgid "System error"
+msgstr "系统出错"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__task_id
+msgid "Task"
+msgstr "搬运单"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Technical details"
+msgstr "技术信息"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_location_map
+msgid "Tell the vehicles which fleet station each warehouse location is."
+msgstr "告诉车辆：仓库里的每个库位，对应车队地图上的哪个站点。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system account or password is wrong. Check them in Settings."
+msgstr "调度系统的账号或密码不对，请在设置里检查。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system confirmed delivery. Recovered on its own."
+msgstr "调度系统确认已送达，自动恢复"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "The dispatch system didn't accept this task."
+msgstr "调度系统没接受这单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system didn't accept this task. There may be no route between "
+"the stations, or no vehicle available."
+msgstr "调度系统没有接受这单，可能是站点之间没有可走的路线，或者没有可用的车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system found this order again"
+msgstr "调度系统重新找到了这单"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid "The dispatch system isn't connected yet"
+msgstr "还没有连接调度系统"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system isn't responding. Check the network and that the "
+"dispatch system is running."
+msgstr "调度系统没有响应，请检查网络或调度系统是否在运行。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The dispatch system no longer has this task; it may have been cleaned up. "
+"Retry dispatches it again."
+msgstr "调度系统里找不到这单了，可能被清理过。重试会重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The dispatch system withdrew this task. Retry dispatches it again."
+msgstr "调度系统那边撤销了这单。重试会重新派车。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "The fleet map has no station “%s”"
+msgstr "车队地图上没有「%s」"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "The fleet map has no station “%s”."
+msgstr "车队地图上没有「%s」这个站点。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid ""
+"The stock transfer is no longer ready; a new task is created when it is "
+"ready again"
+msgstr "库存单据不再是就绪状态；重新就绪后会自动再建搬运单"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was cancelled in Inventory"
+msgstr "库存单据已在库存里取消"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was changed during transport: %s"
+msgstr "库存单据在搬运途中被改过：%s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was deleted"
+msgstr "库存单据已经删除"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was done by hand in Inventory"
+msgstr "库存单据已在库存里手动完成"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was done in Inventory, so no vehicle is needed"
+msgstr "库存单据已在库存里完成，不需要车辆搬运"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The system is working on this task. Try again in a few seconds."
+msgstr "系统正在处理这单，过几秒再试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+msgid "The task was cancelled"
+msgstr "搬运单被取消了"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"The transfer was edited during transport. Check it, then retry; retry only "
+"updates stock."
+msgstr "单据在搬运过程中被人改过。确认单据后重试，只会更新库存。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The vehicle"
+msgstr "车辆"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "The vehicle will stop and stock won't change. Cancel this task?"
+msgstr "取消后车辆会停下，库存不会变动。确定取消这单？"
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_stock_picking_agv_task_uniq
+msgid "This AGV task has already been posted."
+msgstr "这张搬运单已经过账了。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"This address doesn't point to the dispatch system. Check the address in "
+"Settings."
+msgstr "这个地址不是调度系统，请在设置里检查地址。"
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_odoo_location_uniq
+msgid "This location is already mapped. Each location maps to one station."
+msgstr "这个库位已经有对照了，一个库位只能对应一个站点。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "This station doesn't support “%s”"
+msgstr "这个站点不支持「%s」"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task doesn't need a retry."
+msgstr "这单现在不需要重试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task has already finished and can't be cancelled."
+msgstr "这单已经结束，不能再取消。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task is “%(current)s” and can't become “%(target)s”."
+msgstr "这单现在是「%(current)s」，不能变成「%(target)s」。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__occurred_at
+msgid "Time"
+msgstr "时间"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__timeline_html
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Timeline"
+msgstr "经过"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__name
+msgid "Title"
+msgstr "标题"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_location_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_short
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__to_state
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "To"
+msgstr "到"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__target_location
+msgid "To (path)"
+msgstr "到（路径）"
+
+#. module: odoo_agv
+#. odoo-javascript
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Today"
+msgstr "今天"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Top-level location"
+msgstr "顶层库位"
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_stock_picking
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__picking_id
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Transfer"
+msgstr "单据"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__picking_changed
+msgid "Transfer route changed"
+msgstr "库存单据路线被改了"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Transfer stations"
+msgstr "中转站"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__conflict
+msgid "Transfer was edited"
+msgstr "单据被改过"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__picking_not_ready
+msgid "Transfer was set back"
+msgstr "库存单据被改回去了"
+
+#. module: odoo_agv
+#: model:ir.actions.client,name:odoo_agv.action_agv_dashboard
+#: model:ir.module.module,shortdesc:base.module_odoo_agv
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_root
+#: model:res.groups.privilege,name:odoo_agv.privilege_odoo_agv
+msgid "Transport"
+msgstr "搬运"
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_settings
+msgid "Transport settings"
+msgstr "搬运设置"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_state_label
+msgid "Transport status"
+msgstr "搬运状态"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_exception.py:0
+#: model:ir.model,name:odoo_agv.model_agv_task
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_exception__task_id
+msgid "Transport task"
+msgstr "搬运单"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_count
+msgid "Transport task count"
+msgstr "搬运单数"
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_task_event
+msgid "Transport task event"
+msgstr "搬运单经过"
+
+#. module: odoo_agv
+#: model:ir.model,name:odoo_agv.model_agv_exception
+msgid "Transport task issue"
+msgstr "搬运单卡住的原因"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+#: model:ir.actions.act_window,name:odoo_agv.action_agv_task_all
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__task_count
+#: model:ir.model.fields,field_description:odoo_agv.field_stock_picking__agv_task_ids
+#: model:ir.ui.menu,name:odoo_agv.menu_agv_tasks
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_exception_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+msgid "Transport tasks"
+msgstr "搬运单"
+
+#. module: odoo_agv
+#: model:ir.actions.server,name:odoo_agv.ir_cron_agv_tick_ir_actions_server
+msgid "Transport: scan, dispatch, follow, update stock"
+msgstr "搬运：扫描 / 派车 / 跟踪 / 更新库存"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__event_type
+msgid "Type"
+msgstr "类型"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "Unload"
+msgstr "卸货"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__unload_label
+msgid "Unload Label"
+msgstr "卸货动作"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/settings/settings.js:0
+msgid "Update stock on delivery"
+msgstr "送达后更新库存"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__posting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__posting
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__posting
+msgid "Updating stock"
+msgstr "更新库存"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Updating stock again"
+msgstr "重新更新库存"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Updating stock did not finish"
+msgstr "更新库存没有完成"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "Updating stock failed and was rolled back"
+msgstr "更新库存出错，已回滚"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "Used"
+msgstr "用过"
+
+#. module: odoo_agv
+#: model:res.groups,name:odoo_agv.group_agv_user
+msgid "User"
+msgstr "用户"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__vehicle
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Vehicle"
+msgstr "车辆"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__dispatched
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__dispatched
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__dispatched
+msgid "Vehicle assigned"
+msgstr "已派车"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Vehicle here"
+msgstr "车辆在这里"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"Vehicles may be offline, in the wrong place, or unable to reach these "
+"stations. It is dispatched on its own once a vehicle is available; you can "
+"also check the vehicles in the dispatch system."
+msgstr "车辆可能都不在线、位置不对，或者到不了这两个站点。有车可用后会自动派车，不用管它；也可以去调度系统看看车辆状态。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "WH/Stock"
+msgstr "WH/Stock"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting"
+msgstr "等待备货"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting another operation"
+msgstr "等待其他作业"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Waiting for a mapping"
+msgstr "等你对照"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__state__created
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__from_state__created
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task_event__to_state__created
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_search
+msgid "Waiting for vehicle"
+msgstr "等待派车"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__location_id
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_search
+msgid "Warehouse location"
+msgstr "仓库库位"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__odoo_location
+msgid "Warehouse location (path)"
+msgstr "仓库库位（路径）"
+
+#. module: odoo_agv
+#: model_terms:ir.actions.act_window,help:odoo_agv.action_agv_task_all
+msgid ""
+"When a receipt, delivery or internal transfer is ready in Inventory, a "
+"transport task appears here."
+msgstr "库存里出现已备好货的收货、发货或调拨单时，这里会自动出现搬运单。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+msgid ""
+"When a receipt, delivery or internal transfer is ready in Inventory, it "
+"shows up here."
+msgstr "库存里出现已备好货的收货、发货或调拨单时，会自动出现在这里。"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__load_operation
+msgid "When loading"
+msgstr "装货时"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "When loading here"
+msgstr "在这里装货时"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__unload_operation
+msgid "When unloading"
+msgstr "卸货时"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_list
+msgid "When unloading here"
+msgstr "在这里卸货时"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task_event__actor_label
+msgid "Who"
+msgstr "谁"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__open_exception_reason
+msgid "Why it stopped"
+msgstr "为什么卡住"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Work stations"
+msgstr "工位"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__operation_invalid
+msgid "Wrong load or unload action"
+msgstr "装卸动作不对"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Yesterday"
+msgstr "昨天"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "checked %s"
+msgstr "%s 确认"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "destination changed from “%(old)s” to “%(new)s”"
+msgstr "目的地从「%(old)s」改成了「%(new)s」"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "loading"
+msgstr "装货时"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "loading: %s"
+msgstr "装货时%s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "pick-up changed from “%(old)s” to “%(new)s”"
+msgstr "取货地点从「%(old)s」改成了「%(new)s」"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "picking_id"
+msgstr "库存单据"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "unloading"
+msgstr "卸货时"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_location_map.py:0
+msgid "unloading: %s"
+msgstr "卸货时%s"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid ""
+"“%s” has no fleet station yet. Once the location mapping is set, the task is"
+" dispatched again."
+msgstr "「%s」还没有对应的车队站点。配好库位对照后会自动重新派车。"

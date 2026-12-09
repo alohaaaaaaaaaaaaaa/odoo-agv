@@ -1,20 +1,10 @@
-/**
- * Pick stations and operations from the live fleet map instead of typing them.
- *
- *  agv_rcs_location  – a station name (char), grouped by station type
- *  agv_rcs_operation – an operation (char), limited to what the chosen station allows,
- *                      shown in plain words (装货 / 卸货 / 只到达 …)
- *
- * Both fall back to free text when the scheduler cannot be reached, so the
- * form is never blocked by the network.
- */
 import { Component, onWillStart, proxy, t, useProps, xml } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
-// one fetch per page load, shared by every field on the form
 let mapPromise = null;
 function loadMap(orm) {
     if (!mapPromise) {
@@ -40,7 +30,7 @@ const fieldTemplate = xml`
     <t t-else="">
         <input class="o_input" t-att-value="this.value or ''" t-att-placeholder="this.props.placeholder"
                t-on-change="(ev) => this.onSelect(ev.target.value)"/>
-        <div t-if="this.state.loaded" class="agv-field-warn">读不到车队地图，可以先手动填写</div>
+        <div t-if="this.state.loaded" class="agv-field-warn" t-out="this.noMapText"/>
     </t>`;
 
 class RcsBase extends Component {
@@ -76,16 +66,19 @@ class RcsBase extends Component {
     get warning() {
         return "";
     }
+    get noMapText() {
+        return _t("Can't read the fleet map. You can type the value for now.");
+    }
     onSelect(value) {
         this.props.record.update({ [this.props.name]: value || false });
     }
 }
 
 const TYPE_LABELS = {
-    "Transfer station": "中转站",
-    "Recharge station": "充电站",
-    "Working station": "工位",
-    "Fire door": "防火门",
+    "Transfer station": () => _t("Transfer stations"),
+    "Recharge station": () => _t("Charging stations"),
+    "Working station": () => _t("Work stations"),
+    "Fire door": () => _t("Fire doors"),
 };
 
 export class RcsLocationField extends RcsBase {
@@ -95,7 +88,7 @@ export class RcsLocationField extends RcsBase {
     get groups() {
         const byType = new Map();
         for (const loc of this.state.locations) {
-            const key = TYPE_LABELS[loc.type] || loc.type || "其他";
+            const key = TYPE_LABELS[loc.type]?.() || loc.type || _t("Other");
             if (!byType.has(key)) {
                 byType.set(key, []);
             }
@@ -106,7 +99,7 @@ export class RcsLocationField extends RcsBase {
     get warning() {
         const value = this.value;
         if (value && !this.state.locations.some((l) => l.name === value)) {
-            return `车队地图上没有「${value}」`;
+            return _t("The fleet map has no station “%s”", value);
         }
         return "";
     }
@@ -118,11 +111,11 @@ export class RcsOperationField extends RcsBase {
         return this.state.locations.find((l) => l.name === name);
     }
     get operations() {
-        return this.station ? this.station.operations : [{ value: "NOP", label: "只到达" }];
+        return this.station ? this.station.operations : [{ value: "NOP", label: _t("Arrive only") }];
     }
     get label() {
         const op = this.operations.find((o) => o.value === this.value);
-        return op ? op.label : this.value || "只到达";
+        return op ? op.label : this.value || _t("Arrive only");
     }
     get searchable() {
         return false;
@@ -135,7 +128,7 @@ export class RcsOperationField extends RcsBase {
     }
     get warning() {
         if (this.station && this.value && !this.operations.some((o) => o.value === this.value)) {
-            return `这个站点不支持「${this.value}」`;
+            return _t("This station doesn't support “%s”", this.value);
         }
         return "";
     }

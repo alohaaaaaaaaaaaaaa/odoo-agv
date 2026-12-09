@@ -1,26 +1,26 @@
-"""Task state machine, inside Odoo.
-
-The event table is the truth; ``agv.task.state`` is a projection of it. Every
-transition goes through :meth:`AgvTask._transition`, which refuses illegal
-moves.
-"""
 import uuid
 from html import escape
 
+from babel.dates import format_date, format_skeleton
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import babel_locale_parse
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 TASK_STATES = [
-    ("created", "等待派车"),
-    ("dispatched", "已派车"),
-    ("transporting", "搬运中"),
-    ("confirmed", "已送达"),
-    ("posting", "更新库存"),
-    ("posted", "已完成"),
-    ("exception", "需要处理"),
-    ("retrying", "重试中"),
-    ("cancelled", "已取消"),
-    ("compensated", "已撤销"),
+    ("created", "Waiting for vehicle"),
+    ("dispatched", "Vehicle assigned"),
+    ("transporting", "In transit"),
+    ("confirmed", "Delivered"),
+    ("posting", "Updating stock"),
+    ("posted", "Done"),
+    ("exception", "Needs attention"),
+    ("retrying", "Retrying"),
+    ("cancelled", "Cancelled"),
+    ("compensated", "Reversed"),
 ]
 
 TRANSITIONS = {
@@ -30,7 +30,6 @@ TRANSITIONS = {
     "confirmed": {"posting", "exception", "cancelled"},
     "posting": {"posted", "confirmed", "exception"},
     "posted": {"compensated"},
-    # retry resumes from the step that failed, see action_retry
     "exception": {"retrying", "dispatched", "transporting", "confirmed", "cancelled", "compensated"},
     "retrying": {"dispatched", "exception", "cancelled"},
     "cancelled": set(),
@@ -38,32 +37,52 @@ TRANSITIONS = {
 }
 
 TERMINAL = {"posted", "cancelled", "compensated"}
+SYSTEM_ACTORS = {"system", "test", None, False}
+
+EVENT_REASONS = (
+    _lt("Cancelled by hand"),
+    _lt("Cancelled by hand. Couldn't reach the dispatch system: check there that the vehicle has stopped."),
+    _lt("Cancelled by hand. The vehicle was told to stop."),
+    _lt("Dispatching again"),
+    _lt("Following the dispatch order again"),
+    _lt("Updating stock again"),
+)
 RUNNING = ["created", "dispatched", "transporting", "confirmed", "posting", "retrying"]
 FLOW_STEPS = ["created", "dispatched", "transporting", "confirmed", "posted"]
 FLOW_LABELS = {
-    "created": "等待派车",
-    "dispatched": "已派车",
-    "transporting": "搬运中",
-    "confirmed": "已送达",
-    "posted": "库存已更新",
+    "created": _lt("Queued"),
+    "dispatched": _lt("Assigned"),
+    "transporting": _lt("In transit"),
+    "confirmed": _lt("Delivered"),
+    "posted": _lt("Stock updated"),
 }
 
-# where a task should go back to when 重试 is pressed, by exception reason
 RESUME_AT = {
     "posting_failed": "confirmed",
     "conflict": "confirmed",
     "picking_not_ready": "confirmed",
-    # decided from the last state before the exception
     "timeout": None,
     "vehicle_unavailable": None,
     "picking_changed": None,
     "internal_error": None,
 }
-# reasons a plain 重试 can fix without anyone changing anything first
 BULK_RETRY = (
     "rcs_unavailable", "order_failed", "order_withdrawn", "order_lost",
     "vehicle_unavailable", "timeout", "internal_error",
 )
+
+
+def user_locale(env):
+    return babel_locale_parse(env.context.get("lang") or env.user.lang or "en_US")
+
+
+def day_label(env, day, today):
+    days = (today - day).days
+    if days == 0:
+        return env._("Today")
+    if days == 1:
+        return env._("Yesterday")
+    return format_skeleton("MMMd", day, locale=user_locale(env))
 
 
 def compact_time(env, value):
@@ -71,11 +90,14 @@ def compact_time(env, value):
         return ""
     local = fields.Datetime.context_timestamp(env["res.users"], value)
     today = fields.Date.context_today(env["res.users"])
+    clock = local.strftime("%H:%M")
     if local.date() == today:
-        return local.strftime("%H:%M")
-    if (today - local.date()).days == 1:
-        return "昨天 " + local.strftime("%H:%M")
-    return f"{local.month}月{local.day}日 {local:%H:%M}"
+        return clock
+    return f"{day_label(env, local.date(), today)} {clock}"
+
+
+def selection_labels(env, model, field):
+    return dict(env[model]._fields[field]._description_selection(env))
 
 
 def fmt_qty(value):
@@ -84,70 +106,70 @@ def fmt_qty(value):
 
 class AgvTask(models.Model):
     _name = "agv.task"
-    _description = "搬运单"
+    _description = "Transport task"
     _order = "create_date desc, id desc"
     _rec_name = "odoo_ref"
 
     task_id = fields.Char(
-        "内部编号", required=True, index=True, copy=False,
+        "Internal ID", required=True, index=True, copy=False,
         default=lambda self: str(uuid.uuid4()),
     )
-    state = fields.Selection(TASK_STATES, "状态", default="created", index=True)
-    state_label = fields.Char("状态文字", compute="_compute_state_label")
-    state_since = fields.Datetime("进入当前状态", default=fields.Datetime.now, index=True)
-    seq = fields.Integer("记录数", default=0)
+    state = fields.Selection(TASK_STATES, "Status", default="created", index=True)
+    state_label = fields.Char("Status text", compute="_compute_state_label")
+    state_since = fields.Datetime("In this status since", default=fields.Datetime.now, index=True)
+    seq = fields.Integer("Event count", default=0)
 
-    picking_id = fields.Many2one("stock.picking", "单据", index=True, ondelete="set null")
-    move_line_id = fields.Many2one("stock.move.line", "明细", ondelete="set null")
-    quantity = fields.Float("数量")
-    goods = fields.Char("搬什么", compute="_compute_goods")
-    odoo_ref = fields.Char("单号", index=True)
-    source_location_id = fields.Many2one("stock.location", "从", ondelete="set null")
-    target_location_id = fields.Many2one("stock.location", "到", ondelete="set null")
-    source_location = fields.Char("从（路径）")
-    target_location = fields.Char("到（路径）")
-    source_short = fields.Char("从", compute="_compute_short")
-    target_short = fields.Char("到", compute="_compute_short")
+    picking_id = fields.Many2one("stock.picking", "Transfer", index=True, ondelete="set null")
+    move_line_id = fields.Many2one("stock.move.line", "Move line", ondelete="set null")
+    quantity = fields.Float("Quantity")
+    goods = fields.Char("Goods", compute="_compute_goods")
+    odoo_ref = fields.Char("Reference", index=True)
+    source_location_id = fields.Many2one("stock.location", "From", ondelete="set null")
+    target_location_id = fields.Many2one("stock.location", "To", ondelete="set null")
+    source_location = fields.Char("From (path)")
+    target_location = fields.Char("To (path)")
+    source_short = fields.Char("From", compute="_compute_short")
+    target_short = fields.Char("To", compute="_compute_short")
 
-    rcs_order = fields.Char("调度订单", index=True)
-    rcs_state = fields.Char("调度状态")
-    rcs_attempt = fields.Integer("派单次数", default=0)
-    vehicle = fields.Char("车辆")
-    when = fields.Char("建单", compute="_compute_when")
-    last_error = fields.Text("最后错误")
-    last_polled_at = fields.Datetime("最后查询")
+    rcs_order = fields.Char("Dispatch order", index=True)
+    rcs_state = fields.Char("Dispatch status")
+    rcs_attempt = fields.Integer("Dispatch attempts", default=0)
+    vehicle = fields.Char("Vehicle")
+    when = fields.Char("Created", compute="_compute_when")
+    last_error = fields.Text("Last error")
+    last_polled_at = fields.Datetime("Last checked")
 
-    event_ids = fields.One2many("agv.task.event", "task_id", "事件")
-    timeline_html = fields.Html("经过", compute="_compute_timeline", sanitize=False)
-    stepper_html = fields.Html("进度", compute="_compute_stepper", sanitize=False)
-    exception_ids = fields.One2many("agv.exception", "task_id", "异常")
+    event_ids = fields.One2many("agv.task.event", "task_id", "Events")
+    timeline_html = fields.Html("Timeline", compute="_compute_timeline", sanitize=False)
+    stepper_html = fields.Html("Progress", compute="_compute_stepper", sanitize=False)
+    exception_ids = fields.One2many("agv.exception", "task_id", "Issues")
     open_exception_id = fields.Many2one("agv.exception", compute="_compute_open_exception")
-    open_exception_reason = fields.Char("为什么卡住", compute="_compute_open_exception")
-    open_exception_detail = fields.Text("说明", compute="_compute_open_exception")
+    open_exception_reason = fields.Char("Why it stopped", compute="_compute_open_exception")
+    open_exception_detail = fields.Text("Details", compute="_compute_open_exception")
     open_exception_code = fields.Char(compute="_compute_open_exception")
     can_retry = fields.Boolean(compute="_compute_open_exception")
     can_dispatch = fields.Boolean(compute="_compute_open_exception")
     auto_dispatch = fields.Boolean(compute="_compute_open_exception")
-    # stored copy of the open reason, so tasks can be searched by it
-    open_exception_code_stored = fields.Char("卡住原因代码", index=True, copy=False)
-    status_line = fields.Char("现在", compute="_compute_status_line")
+    open_exception_code_stored = fields.Char("Issue code", index=True, copy=False)
+    status_line = fields.Char("Now", compute="_compute_status_line")
 
-    # ---- display -----------------------------------------------------------
 
     @api.depends("create_date")
+    @api.depends_context("lang")
     def _compute_when(self):
         for task in self:
             task.when = compact_time(self.env, task.create_date)
 
     def _cancel_note(self):
         last = self.event_ids.filtered(lambda e: e.to_state == "cancelled")[:1]
-        if last.reason and last.reason.startswith("库存单据"):
-            return last.reason.split("，")[0].split("（")[0]
-        return "已取消，库存没有变动"
+        if last.event_type == "picking" and last.reason_args:
+            return self.env._(last.reason_args)
+        return self.env._("Cancelled. Stock was not changed.")
 
     @api.depends("state")
+    @api.depends_context("lang")
     def _compute_state_label(self):
-        labels = dict(TASK_STATES)
+        labels = selection_labels(self.env, "agv.task", "state")
         for task in self:
             task.state_label = labels.get(task.state, "")
 
@@ -158,6 +180,7 @@ class AgvTask(models.Model):
             task.target_short = task.target_location_id.name or (task.target_location or "").split("/")[-1]
 
     @api.depends("picking_id.move_ids.product_id", "picking_id.move_ids.product_uom_qty", "move_line_id", "quantity")
+    @api.depends_context("lang")
     def _compute_goods(self):
         for task in self:
             moves = task.picking_id.move_ids.filtered(lambda m: m.state != "cancel")
@@ -165,34 +188,41 @@ class AgvTask(models.Model):
                 first = moves[0]
                 text = f"{first.product_id.display_name} × {fmt_qty(first.product_uom_qty)}"
                 if len(moves) > 1:
-                    text += f" 等 {len(moves)} 种"
+                    text = self.env._("%(goods)s and %(count)s more", goods=text, count=len(moves) - 1)
                 task.goods = text
             elif task.move_line_id:
                 task.goods = f"{task.move_line_id.product_id.display_name} × {fmt_qty(task.quantity)}"
             else:
-                task.goods = f"{fmt_qty(task.quantity)} 件" if task.quantity else ""
+                if not task.quantity:
+                    task.goods = ""
+                elif task.quantity == 1:
+                    task.goods = self.env._("1 unit")
+                else:
+                    task.goods = self.env._("%s units", fmt_qty(task.quantity))
 
-    @api.depends("state", "vehicle", "state_since", "open_exception_reason", "event_ids.reason")
+    @api.depends("state", "vehicle", "state_since", "open_exception_reason", "event_ids.reason", "event_ids.reason_args")
+    @api.depends_context("lang")
     def _compute_status_line(self):
-        """One short sentence: where the task is and what happens next."""
         auto = self.env["ir.config_parameter"].sudo().get_bool("odoo_agv.auto_dispatch", True)
         for task in self:
-            vehicle = task.vehicle or "车辆"
+            _ = self.env._
+            vehicle = task.vehicle or _("The vehicle")
             line = {
-                "created": "正在找车" if auto else "自动派车已暂停，等你派车",
-                "retrying": "正在重新派车",
-                "dispatched": f"{vehicle} 正在赶往 {task.source_short}",
-                "transporting": f"{vehicle} 正在送往 {task.target_short}",
-                "confirmed": "货已送达，马上更新库存",
-                "posting": "正在更新库存",
-                "posted": "已完成，库存已更新",
+                "created": _("Looking for a vehicle") if auto else _("Auto-dispatch is paused. Dispatch it yourself."),
+                "retrying": _("Dispatching again"),
+                "dispatched": _("%(vehicle)s is on its way to %(place)s", vehicle=vehicle, place=task.source_short),
+                "transporting": _("%(vehicle)s is taking it to %(place)s", vehicle=vehicle, place=task.target_short),
+                "confirmed": _("Delivered. Updating stock now."),
+                "posting": _("Updating stock"),
+                "posted": _("Done. Stock is updated."),
                 "cancelled": task._cancel_note(),
-                "compensated": "已撤销",
-                "exception": task.open_exception_reason or "需要处理",
+                "compensated": _("Reversed"),
+                "exception": task.open_exception_reason or _("Needs attention"),
             }.get(task.state, "")
             task.status_line = line
 
     @api.depends("state", "event_ids.to_state")
+    @api.depends_context("lang")
     def _compute_stepper(self):
         for task in self:
             reached = "created"
@@ -204,7 +234,6 @@ class AgvTask(models.Model):
             reached_at = FLOW_STEPS.index(reached)
             stuck = task.state == "exception"
             stopped = task.state in ("cancelled", "compensated")
-            # the step being worked on: the one after the last reached step
             current = None if stopped or task.state == "posted" else min(reached_at + 1, len(FLOW_STEPS) - 1)
             parts = ['<div class="agv-stepper%s">' % (" is-stopped" if stopped else "")]
             for position, name in enumerate(FLOW_STEPS):
@@ -215,17 +244,18 @@ class AgvTask(models.Model):
                     classes += " is-current" + (" is-bad" if stuck else "")
                 parts.append(
                     f'<div class="{classes}"><span class="agv-step-dot"></span>'
-                    f'<span class="agv-step-label">{escape(FLOW_LABELS[name])}</span></div>'
+                    f'<span class="agv-step-label">{escape(self.env._(FLOW_LABELS[name]))}</span></div>'
                 )
             parts.append("</div>")
             task.stepper_html = "".join(parts)
 
     @api.depends(
-        "event_ids.to_state", "event_ids.reason", "event_ids.occurred_at",
-        "event_ids.actor", "state", "exception_ids.detail",
+        "event_ids.to_state", "event_ids.reason", "event_ids.reason_args", "event_ids.occurred_at",
+        "event_ids.actor", "state", "exception_ids.raw_detail",
     )
+    @api.depends_context("lang")
     def _compute_timeline(self):
-        labels = dict(TASK_STATES)
+        labels = selection_labels(self.env, "agv.task", "state")
         for task in self:
             events = task.event_ids.sorted(
                 lambda event: (event.occurred_at or event.create_date, event.seq),
@@ -241,10 +271,9 @@ class AgvTask(models.Model):
                 elif event.to_state == "posted":
                     classes += " is-ok"
                 state = escape(labels.get(event.to_state, event.to_state or ""))
-                who = escape(event.actor_label or "")
-                if who == "系统":
-                    who = ""
-                note = f'<div class="agv-tl-note">{escape(event.reason)}</div>' if event.reason else ""
+                who = "" if event.actor in SYSTEM_ACTORS else escape(event.actor_label or "")
+                reason = event.reason_text
+                note = f'<div class="agv-tl-note">{escape(reason)}</div>' if reason else ""
                 parts.append(
                     f'<div class="{classes}">'
                     f'<span class="agv-tl-dot"></span>'
@@ -257,10 +286,10 @@ class AgvTask(models.Model):
             parts.append("</div>")
             task.timeline_html = "".join(parts)
 
-    @api.depends("exception_ids.state", "exception_ids.reason_code", "exception_ids.detail")
+    @api.depends("exception_ids.state", "exception_ids.reason_code", "exception_ids.raw_detail")
+    @api.depends_context("lang")
     def _compute_open_exception(self):
-        Exc = self.env["agv.exception"]
-        labels = dict(Exc._fields["reason_code"].selection)
+        labels = selection_labels(self.env, "agv.exception", "reason_code")
         auto = self.env["ir.config_parameter"].sudo().get_bool("odoo_agv.auto_dispatch", True)
         for task in self:
             exception = task.exception_ids.filtered(lambda e: e.state in ("open", "claimed"))[:1]
@@ -272,17 +301,16 @@ class AgvTask(models.Model):
             task.auto_dispatch = auto
             task.can_dispatch = task.state == "created" and not auto
 
-    # ---- transitions -------------------------------------------------------
 
-    def _transition(self, to_state, actor="system", reason=None, event_type=None):
-        """Append an event and move the projection. Illegal moves raise."""
+    def _transition(self, to_state, actor="system", reason=None, event_type=None, reason_args=None):
         self.ensure_one()
         current = self.state
         if to_state not in TRANSITIONS.get(current, set()):
-            labels = dict(TASK_STATES)
-            raise UserError(
-                f"这单现在是「{labels.get(current, current)}」，不能变成「{labels.get(to_state, to_state)}」。"
-            )
+            labels = selection_labels(self.env, "agv.task", "state")
+            raise UserError(self.env._(
+                "This task is “%(current)s” and can't become “%(target)s”.",
+                current=labels.get(current, current), target=labels.get(to_state, to_state),
+            ))
         self.env["agv.task.event"].sudo().create(
             {
                 "task_id": self.id,
@@ -292,13 +320,13 @@ class AgvTask(models.Model):
                 "to_state": to_state,
                 "actor": actor,
                 "reason": reason,
+                "reason_args": reason_args,
             }
         )
         self.write({"state": to_state, "seq": self.seq + 1, "state_since": fields.Datetime.now()})
         if to_state in ("cancelled", "compensated"):
             self._resolve_exceptions("cancel")
         elif to_state not in ("exception", "retrying"):
-            # retrying keeps the exception open until the retry succeeds
             self._resolve_exceptions("retry" if actor not in ("system", "opentcs", "test") else "auto")
         return True
 
@@ -330,7 +358,6 @@ class AgvTask(models.Model):
         return task
 
     def _picking_route(self):
-        """(line, from, to, quantity) as the picking says *now*."""
         self.ensure_one()
         picking = self.picking_id
         line = picking.move_line_ids.filtered(lambda l: (l.quantity or 0) > 0)[:1]
@@ -339,7 +366,6 @@ class AgvTask(models.Model):
         return line, line.location_id, line.location_dest_id, line.quantity
 
     def _sync_from_picking(self):
-        """Take the picking's current route and quantity before sending a vehicle."""
         self.ensure_one()
         line, src, dst, qty = self._picking_route()
         vals = {}
@@ -356,7 +382,6 @@ class AgvTask(models.Model):
         return bool(vals)
 
     def _resolve_exceptions(self, action="retry"):
-        """The task moved on; whatever was blocking it no longer applies."""
         open_exceptions = self.exception_ids.filtered(lambda e: e.state in ("open", "claimed"))
         if self.open_exception_code_stored:
             self.write({"open_exception_code_stored": False})
@@ -374,14 +399,8 @@ class AgvTask(models.Model):
         last = self.event_ids.filtered(lambda e: e.to_state == "exception").sorted("seq")[-1:]
         return last.from_state if last else "created"
 
-    # ---- user actions ------------------------------------------------------
 
     def action_retry(self):
-        """Resume from the step that failed; never send a vehicle twice.
-
-        One task: errors are shown. Several (bulk 重试): each is tried on its
-        own and the user gets one summary.
-        """
         if len(self) == 1:
             self._retry_one()
             return True
@@ -402,12 +421,14 @@ class AgvTask(models.Model):
         return self._summary(fixed, stuck)
 
     def _summary(self, fixed, stuck):
+        _ = self.env._
         if not fixed and not stuck:
-            message, kind = "没有需要重试的搬运单。", "info"
+            message, kind = _("No transport tasks need a retry."), "info"
         elif not stuck:
-            message, kind = f"{fixed} 张搬运单已经恢复。", "success"
+            message = _("1 transport task is back on track.") if fixed == 1 else _("%s transport tasks are back on track.", fixed)
+            kind = "success"
         else:
-            message = f"{fixed} 张已经恢复，{stuck} 张还是没成功，点开看原因。"
+            message = _("%(fixed)s are back on track. %(stuck)s still failed. Open them to see why.", fixed=fixed, stuck=stuck)
             kind = "warning"
         return {
             "type": "ir.actions.client",
@@ -424,7 +445,7 @@ class AgvTask(models.Model):
         from ..services.engine import lock_task
 
         if not lock_task(self.env, self):
-            raise UserError("系统正在处理这单，过几秒再试。")
+            raise UserError(self.env._("The system is working on this task. Try again in a few seconds."))
 
     def _retry_one(self):
         from ..services.engine import TaskEngine
@@ -433,7 +454,7 @@ class AgvTask(models.Model):
         task = self
         task._lock_or_raise()
         if task.state not in ("exception", "retrying"):
-            raise UserError("这单现在不需要重试。")
+            raise UserError(self.env._("This task doesn't need a retry."))
         engine = TaskEngine(self.env)
         code = task.open_exception_code
         before = task._state_before_exception()
@@ -441,70 +462,66 @@ class AgvTask(models.Model):
         if resume is None:
             resume = before if before in ("dispatched", "transporting", "confirmed") else "dispatch"
         user = self.env.user.name
+        _ = self.env._
         if code == "picking_changed" and resume != "confirmed":
-            # the old order goes somewhere that is no longer right: replace it
             if task.rcs_order:
                 try:
                     engine.client.withdraw(task.rcs_order)
                 except Exception:  # noqa: BLE001
-                    raise UserError("没能撤回原来的调度订单，车辆可能还在按旧路线走。请稍后再试。") from None
+                    raise UserError(_("Couldn't withdraw the old dispatch order. The vehicle may still be on the old route. Try again later.")) from None
             resume = "dispatch"
         if resume in ("dispatched", "transporting") and task.rcs_order:
-            # the vehicle already has the order: keep watching it
-            task._transition(resume, actor=user, reason="继续跟踪调度订单")
+            task._transition(resume, actor=user, reason="Following the dispatch order again")
             engine.poll_one(task)
         elif resume == "confirmed":
-            task._transition("confirmed", actor=user, reason="重新更新库存")
+            task._transition("confirmed", actor=user, reason="Updating stock again")
             engine.post_one(task)
         else:
             if task.state == "exception":
-                task._transition("retrying", actor=user, reason="重新派车")
+                task._transition("retrying", actor=user, reason="Dispatching again")
             engine.dispatch_one(task)
 
     def action_dispatch_now(self):
-        """Send a vehicle by hand while 自动派车 is off."""
         from ..services.engine import TaskEngine
 
         engine = TaskEngine(self.env)
         for task in self:
             task._lock_or_raise()
             if task.state != "created":
-                raise UserError("这单已经派过车了。")
+                raise UserError(self.env._("A vehicle was already dispatched for this task."))
             engine.dispatch_one(task)
         return True
 
     @api.model
     def retry_all_stuck(self):
-        """The dashboard's 全部重试: everything a plain retry can fix."""
         tasks = self.search(
             [("state", "=", "exception"), ("open_exception_code_stored", "in", BULK_RETRY)]
         )
         return tasks._retry_each()
 
     def action_cancel(self):
-        """Stop the task; if a vehicle already has it, withdraw it too."""
         from ..services.rcs_client import RcsClient, RcsError
 
         client = None
+        _ = self.env._
         for task in self:
             task._lock_or_raise()
             if task.state in TERMINAL:
-                raise UserError("这单已经结束，不能再取消。")
-            note = "人工取消"
+                raise UserError(_("This task has already finished and can't be cancelled."))
+            note = "Cancelled by hand"
             if task.rcs_order and task.state in ("dispatched", "transporting", "exception", "retrying"):
                 client = client or RcsClient(self.env)
                 try:
                     client.withdraw(task.rcs_order)
-                    note = "人工取消，已通知车辆停止"
+                    note = "Cancelled by hand. The vehicle was told to stop."
                 except RcsError:
-                    note = "人工取消（没能通知调度系统，请到调度系统确认车辆已停止）"
+                    note = "Cancelled by hand. Couldn't reach the dispatch system: check there that the vehicle has stopped."
             task._transition("cancelled", actor=self.env.user.name, reason=note)
             task._resolve_exceptions("cancel")
         return True
 
     @api.model
     def retry_where(self, domain):
-        """Retry every open exception task matching ``domain`` (used after fixing a mapping)."""
         tasks = self.search([("state", "=", "exception")] + domain)
         done = 0
         for task in tasks:
@@ -518,76 +535,81 @@ class AgvTask(models.Model):
 
     @api.model
     def _explain(self, code, detail):
-        """One sentence a warehouse person can act on, never a stack trace."""
+        import re
+
+        _ = self.env._
         text = detail or ""
         lowered = text.lower()
         if code == "operation_invalid" or "not a valid operation" in lowered:
-            import re
-
             match = re.search(r"(\w+) is not a valid operation for location (?:destination )?(.+?)[\"\]\s]*$", text)
             if match:
-                return f"站点「{match.group(2).strip()}」不支持动作「{match.group(1)}」。改好库位对照后会自动重新派车。"
-            return "库位对照里的装卸动作，车队地图上的站点不支持。改好库位对照后会自动重新派车。"
+                return _(
+                    "Station “%(station)s” doesn't support “%(operation)s”. Once the location mapping is fixed, the task is dispatched again.",
+                    station=match.group(2).strip(), operation=match.group(1),
+                )
+            return _("A load or unload action in the location mapping isn't supported by its station. Once the mapping is fixed, the task is dispatched again.")
         if code == "rcs_unavailable":
-            if "没有配置" in text:
-                return "还没有填写调度系统地址，请在 设置 → 连接调度系统 里填写。"
-            if "401" in text or "403" in text or "登录失败" in text:
-                return "调度系统的账号或密码不对，请在 设置 → 连接调度系统 里检查。"
+            if "no rcs-web address" in lowered:
+                return _("No dispatch system address yet. Add it in Settings.")
+            if "401" in text or "403" in text or "login failed" in lowered:
+                return _("The dispatch system account or password is wrong. Check them in Settings.")
+            if "not rcs-web" in lowered or "did not return api data" in lowered:
+                return _("This address doesn't point to the dispatch system. Check the address in Settings.")
             if "timed out" in lowered or "timeout" in lowered:
-                return "调度系统没有响应，请检查网络或调度系统是否在运行。"
-            return "连不上调度系统，请检查地址和网络。"
+                return _("The dispatch system isn't responding. Check the network and that the dispatch system is running.")
+            return _("Can't reach the dispatch system. Check the address and the network.")
         if code == "mapping_missing":
-            return f"「{text}」还没有对应的车队站点。配好库位对照后会自动重新派车。"
+            return _("“%s” has no fleet station yet. Once the location mapping is set, the task is dispatched again.", text)
         if code == "order_failed":
-            return "调度系统没有接受这单，可能是站点之间没有可走的路线，或者没有可用的车。"
+            return _("The dispatch system didn't accept this task. There may be no route between the stations, or no vehicle available.")
         if code == "order_withdrawn":
-            return "调度系统那边撤销了这单。重试会重新派车。"
+            return _("The dispatch system withdrew this task. Retry dispatches it again.")
         if code == "order_lost":
-            return "调度系统里找不到这单了，可能被清理过。重试会重新派车。"
+            return _("The dispatch system no longer has this task; it may have been cleaned up. Retry dispatches it again.")
         if code == "posting_failed":
-            return "货已送达，但库存没有更新成功。重试只会更新库存，不会再派车。"
+            return _("Delivered, but stock wasn't updated. Retry only updates stock; no vehicle is sent again.")
         if code == "picking_not_ready":
-            state = {"draft": "草稿", "waiting": "等待其他作业", "confirmed": "等待备货"}.get(text, text)
-            return (
-                f"货已送达，但库存单据在搬运途中被改成了「{state}」，现在不能入账。"
-                "请在库存里把单据重新确认到「就绪」，或直接在库存里完成它；之后点重试。"
+            state = {"draft": _("Draft"), "waiting": _("Waiting another operation"), "confirmed": _("Waiting")}.get(text, text)
+            return _(
+                "Delivered, but the stock transfer was changed to “%s” during transport, so stock can't be updated. "
+                "Set the transfer back to Ready in Inventory, or validate it there, then retry.",
+                state,
             )
         if code == "conflict":
-            return "单据在搬运过程中被人改过。确认单据后重试，只会更新库存。"
+            return _("The transfer was edited during transport. Check it, then retry; retry only updates stock.")
         if code == "timeout":
-            return f"{text}。重试会继续跟踪，不会重复派车。"
-        if code == "vehicle_unavailable" and "→ 409" in text:
-            import re
-
-            why = re.search(r"（(.+?)）", text)
-            reason = f"（{why.group(1)}）" if why else ""
-            return (
-                f"现在没有能接这单的车{reason}：车辆可能都不在线、位置不对，或者到不了这两个站点。"
-                "有车可用后会自动派车，不用管它；也可以去调度系统看看车辆状态。"
-            )
+            minutes, _sep, state = text.partition("\n")
+            label = selection_labels(self.env, "agv.task", "state").get(state, state)
+            if minutes.isdigit():
+                return _("No progress for %(minutes)s minutes (%(state)s). Retry keeps following the same order; no vehicle is sent twice.", minutes=minutes, state=label)
+            return _("%s. Retry keeps following the same order; no vehicle is sent twice.", text)
         if code == "vehicle_unavailable":
-            return (
-                f"{text}：可能所有车都在忙、没电，或者不在线。"
-                "有车接单后会自动恢复；也可以去调度系统看看车辆状态。"
-            )
+            if "→ 409" in text:
+                why = re.search(r"（(.+?)）|\((.+?)\)", text)
+                reason = next((g for g in why.groups() if g), "") if why else ""
+                head = _("No vehicle can take this task right now (%s).", reason) if reason else _("No vehicle can take this task right now.")
+                return head + " " + _("Vehicles may be offline, in the wrong place, or unable to reach these stations. It is dispatched on its own once a vehicle is available; you can also check the vehicles in the dispatch system.")
+            if text.isdigit():
+                return _("No vehicle has taken this task for %s minutes. All vehicles may be busy, charging, or offline. It recovers on its own once a vehicle takes it; you can also check the vehicles in the dispatch system.", text)
+            return _("%s. It recovers on its own once a vehicle takes it; you can also check the vehicles in the dispatch system.", text)
         if code == "picking_changed":
-            if text.startswith("货已"):
-                return f"{text}。请在库存里把目的地改回去后重试；或者取消这单，在库存里手动处理。"
-            return f"{text}。重试会撤回原来的调度订单，按新路线重新派车。"
+            if text.startswith("delivered\n"):
+                _tag, old, new = (text.split("\n") + ["", ""])[:3]
+                return _(
+                    "Delivered to “%(old)s” on the original route, but the stock transfer's destination was changed to “%(new)s”. "
+                    "Change the destination back in Inventory and retry, or cancel this task and handle the transfer by hand.",
+                    old=old, new=new,
+                )
+            return _("%s. Retry withdraws the old dispatch order and dispatches on the new route.", text)
         if code == "internal_error":
-            return f"处理这单时出了意外的错误：{text}。可以重试；如果一直这样，请把技术信息发给管理员。"
+            return _("Something unexpected went wrong with this task: %s. You can retry; if it keeps happening, send the technical details to your administrator.", text)
         return text[:160]
-
-    # ---- dashboard ---------------------------------------------------------
 
     @api.model
     def dashboard_data(self):
-        """One call for the landing screen."""
         today = fields.Date.context_today(self)
-        weekday = "一二三四五六日"[today.weekday()]
-        today_label = f"{today.month} 月 {today.day} 日 · 星期{weekday}"
+        today_label = format_date(today, "full", locale=user_locale(self.env))
         start = fields.Datetime.to_datetime(str(today))
-        # create_date is UTC; context_today is local: compare in local terms
         tz_start = fields.Datetime.context_timestamp(self, start)
         offset = tz_start.utcoffset()
         utc_start = start - offset if offset else start
@@ -606,10 +628,8 @@ class AgvTask(models.Model):
         return {
             "today": self.search_count(today_domain),
             "active": self.search_count([("state", "in", RUNNING)]),
-            # completed today, whenever it was created
             "posted": self.search_count([("state", "=", "posted"), ("state_since", ">=", utc_start)]),
             "exception": self.search_count([("state", "=", "exception")]),
-            # stuck for reasons a plain 重试 can fix (e.g. after the scheduler restarted)
             "retryable": self.search_count(
                 [("state", "=", "exception"), ("open_exception_code_stored", "in", BULK_RETRY)]
             ),
@@ -621,7 +641,7 @@ class AgvTask(models.Model):
                 {
                     "id": t.id,
                     "ref": t.odoo_ref,
-                    "reason": t.open_exception_reason or "需要处理",
+                    "reason": t.open_exception_reason or self.env._("Needs attention"),
                     "since": compact_time(self.env, t.state_since),
                 }
                 for t in exceptions
@@ -631,7 +651,6 @@ class AgvTask(models.Model):
 
     def _recent_rows(self, limit):
         rows = []
-        # most recently changed first: what just happened is what matters
         for task in self.search([], limit=limit, order="state_since desc, id desc"):
             rows.append(
                 {
@@ -656,14 +675,11 @@ class AgvTask(models.Model):
 
     @api.model
     def _on_order_change(self, change):
-        """Called by the RCS-Web webhook. Returns True when a task was looked at."""
         from ..services.engine import TaskEngine
 
         name = (change or {}).get("order")
         if not name:
             return False
-        # the catch-up cursor is moved only by follow_changes: a notification
-        # can arrive after an earlier one was lost, and must not skip it
         return TaskEngine(self.env).handle_order(str(name))
 
     def action_open(self):
@@ -694,22 +710,38 @@ class AgvTask(models.Model):
 
 class AgvTaskEvent(models.Model):
     _name = "agv.task.event"
-    _description = "搬运单经过"
+    _description = "Transport task event"
     _order = "occurred_at desc, seq desc"
 
     task_id = fields.Many2one("agv.task", required=True, ondelete="cascade", index=True)
-    seq = fields.Integer("序号")
-    event_type = fields.Char("类型")
-    from_state = fields.Selection(TASK_STATES, "从")
-    to_state = fields.Selection(TASK_STATES, "变成")
-    actor = fields.Char("操作者")
-    actor_label = fields.Char("谁", compute="_compute_actor_label")
-    reason = fields.Char("原因")
-    occurred_at = fields.Datetime("时间", default=fields.Datetime.now, index=True)
+    seq = fields.Integer("Sequence")
+    event_type = fields.Char("Type")
+    from_state = fields.Selection(TASK_STATES, "From")
+    to_state = fields.Selection(TASK_STATES, "To")
+    actor = fields.Char("Actor")
+    actor_label = fields.Char("Who", compute="_compute_actor_label")
+    reason = fields.Char("Reason")
+    reason_args = fields.Char("Reason values")
+    reason_text = fields.Char("Reason text", compute="_compute_reason_text")
+    occurred_at = fields.Datetime("Time", default=fields.Datetime.now, index=True)
 
-    ACTOR_LABELS = {"system": "系统", "opentcs": "调度系统", "test": "系统", "user": ""}
+    ACTOR_LABELS = {"system": _lt("System"), "opentcs": _lt("Dispatch system"), "test": _lt("System"), "user": ""}
+
+    @api.depends("reason", "reason_args")
+    @api.depends_context("lang")
+    def _compute_reason_text(self):
+        for event in self:
+            if not event.reason:
+                event.reason_text = False
+                continue
+            if event.reason_args:
+                event.reason_text = self.env._(event.reason, self.env._(event.reason_args))
+            else:
+                event.reason_text = self.env._(event.reason)
 
     @api.depends("actor")
+    @api.depends_context("lang")
     def _compute_actor_label(self):
         for event in self:
-            event.actor_label = self.ACTOR_LABELS.get((event.actor or "").lower(), event.actor or "")
+            label = self.ACTOR_LABELS.get((event.actor or "").lower())
+            event.actor_label = self.env._(label) if label else (event.actor or "")

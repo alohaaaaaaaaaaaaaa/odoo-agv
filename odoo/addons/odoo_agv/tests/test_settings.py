@@ -39,7 +39,7 @@ class TestSettings(TransactionCase):
         self.params.set_str("odoo_agv.last_error", "")
         self.params.set_str("odoo_agv.last_ok_at", "2026-01-01 00:00:00")
         status = self.Settings.load()["status"]
-        self.assertEqual((status["tone"], status["text"]), ("ok", "已连接"))
+        self.assertEqual((status["tone"], status["text"]), ("ok", "Connected"))
         self.assertIn("rcs.example.com", status["detail"])
 
     def test_plain_users_cannot_change_settings(self):
@@ -65,16 +65,16 @@ class TestListPages(TransactionCase):
     def test_history_page_says_how_it_ended(self):
         task = self.env["agv.task"].create({"odoo_ref": "TEST/HIST"})
         from ..services.engine import TaskEngine
-        TaskEngine(self.env)._raise(task, "timeout", "已经 30 分钟没有进展")
+        TaskEngine(self.env)._raise(task, "timeout", "30\ndispatched")
         page = self.env["agv.exception"].history_page(True)
         row = next(r for r in page["rows"] if r["task_id"] == task.id)
         self.assertTrue(row["open"])
-        self.assertEqual(row["outcome"], "还没解决")
-        self.assertEqual(row["day"], "今天")
+        self.assertEqual(row["outcome"], "Not resolved yet")
+        self.assertEqual(row["day"], "Today")
         task._transition("cancelled", actor="test")
         task._resolve_exceptions("cancel")
         row = next(r for r in self.env["agv.exception"].history_page()["rows"] if r["task_id"] == task.id)
-        self.assertIn("取消了搬运单", row["outcome"])
+        self.assertIn("cancelled", row["outcome"])
 
 
 @tagged("post_install", "-at_install")
@@ -92,7 +92,7 @@ class TestClientAnswers(TransactionCase):
         with patch("odoo.addons.odoo_agv.services.rcs_client.requests.request", return_value=page):
             with self.assertRaises(RcsError) as caught:
                 RcsClient(self.env).vehicles()
-        self.assertIn("返回的不是接口数据", str(caught.exception))
+        self.assertIn("did not return API data", str(caught.exception))
 
     def test_check_never_raises(self):
         from unittest.mock import patch
@@ -163,7 +163,7 @@ class TestWhoSeesIt(TransactionCase):
         self.assertTrue(user.has_group("odoo_agv.group_agv_user"))
         self.assertFalse(user.has_group("odoo_agv.group_agv_manager"))
         task = self.env["agv.task"].create({"odoo_ref": "TEST/SEE"})
-        self.assertEqual(task.with_user(user).state_label, "等待派车")
+        self.assertEqual(task.with_user(user).state_label, "Waiting for vehicle")
 
     def test_inventory_users_cannot_change_settings(self):
         user = new_test_user(self.env, login="agv_stock_only2", groups="stock.group_stock_user")
@@ -193,7 +193,6 @@ class TestWebhookRoute(HttpCase):
         self.assertEqual(self._post({"order": "x"}, timestamp=1).status_code, 403)
 
     def test_delivered_order_is_posted_through_the_route(self):
-        """The route has no logged-in user; posting stock must still work."""
         from unittest.mock import patch
 
         from ..services import engine as engine_module

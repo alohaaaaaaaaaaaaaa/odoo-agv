@@ -1,8 +1,3 @@
-"""The 设置 page: read and save the connection and the two switches.
-
-Backs a small client action instead of Odoo's generic settings form, so the
-page can save as you type and check the connection by itself.
-"""
 import secrets
 from urllib.parse import urlparse
 
@@ -22,11 +17,11 @@ WEBHOOK_SECRET_KEY = "odoo_agv.webhook_secret"
 
 class AgvSettings(models.AbstractModel):
     _name = "agv.settings"
-    _description = "搬运设置"
+    _description = "Transport settings"
 
     def _check(self):
         if not self.env.user.has_group("odoo_agv.group_agv_manager"):
-            raise AccessError("只有搬运管理员可以修改设置。")
+            raise AccessError(self.env._("Only transport managers can change these settings."))
         return self.env["ir.config_parameter"].sudo()
 
     @api.model
@@ -60,21 +55,17 @@ class AgvSettings(models.AbstractModel):
             params.set_str(PASSWORD_KEY, values["password"])
             changed_connection = True
         if changed_connection:
-            # credentials or address changed: forget the token and the old verdict
             for key in ("token", "token_expires", "last_ok_at", "last_error"):
                 params.set_str(PREFIX + key, "")
         return self.load()
 
     def _webhook(self, params):
-        """What to paste into RCS-Web's ORDER_WEBHOOKS, and whether it is working."""
         from ..controllers.webhook import WEBHOOK_PATH
 
         secret = params.get_str(WEBHOOK_SECRET_KEY)
         if not secret:
             secret = secrets.token_urlsafe(24)
             params.set_str(WEBHOOK_SECRET_KEY, secret)
-        # the address the scheduler uses to reach Odoo; often not the one the
-        # browser uses (another machine, another container)
         base = (params.get_str(PREFIX + "odoo_url") or params.get_str("web.base.url") or "").rstrip("/")
         url = base + WEBHOOK_PATH
         return {"url": url, "secret": secret, "line": f"{url}|{secret}"}
@@ -94,28 +85,28 @@ class AgvSettings(models.AbstractModel):
         except RcsError:
             pass
         except Exception as exc:  # noqa: BLE001
-            # anything unexpected is still "could not connect", never a crash
-            params.set_str(PREFIX + "last_error", f"连接 RCS-Web 失败：{exc}"[:300])
+            params.set_str(PREFIX + "last_error", f"Can't connect to RCS-Web: {exc}"[:300])
         values = self.load()
         values["status"] = self._status(params, info)
         return values
 
     def _status(self, params, info=None):
-        """One line, plus a tone: ok / bad / off."""
+        _ = self.env._
         url = params.get_str(PREFIX + "rcs_url")
         if not url:
-            return {"tone": "off", "text": "未连接", "detail": "填写调度系统的地址和账号后会自动连接。"}
+            return {"tone": "off", "text": _("Not connected"), "detail": _("Add the dispatch system address and account to connect.")}
         error = params.get_str(PREFIX + "last_error")
         if error:
             code = "rcs_unavailable" if is_unreachable(error) else "order_failed"
-            return {"tone": "bad", "text": "连不上", "detail": self.env["agv.task"]._explain(code, error)}
+            return {"tone": "bad", "text": _("Can't connect"), "detail": self.env["agv.task"]._explain(code, error)}
         last_ok = params.get_str(PREFIX + "last_ok_at")
         if not last_ok:
-            return {"tone": "off", "text": "还没有连接过", "detail": ""}
+            return {"tone": "off", "text": _("Not connected yet"), "detail": ""}
         host = urlparse(url).netloc or url
         parts = [host]
         if info and info.get("vehicles"):
-            parts.append(f"{info['vehicles']} 辆车")
+            parts.append(_("1 vehicle") if info["vehicles"] == 1 else _("%s vehicles", info["vehicles"]))
         when = compact_time(self.env, fields.Datetime.to_datetime(last_ok))
-        detail = " · ".join(parts) + (f" · {when} 确认" if when and not info else "")
-        return {"tone": "ok", "text": "已连接", "detail": detail}
+        if when and not info:
+            parts.append(_("checked %s", when))
+        return {"tone": "ok", "text": _("Connected"), "detail": " · ".join(parts)}

@@ -1,29 +1,24 @@
-"""Why a task is stuck.
-
-An exception belongs to a task and is fixed from the task: the user never
-has to learn a second kind of record. This model keeps the history (who
-fixed what, when) and the per-reason rules.
-"""
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .agv_task import day_label, selection_labels
+
 REASON_CODES = [
-    ("rcs_unavailable", "连不上调度系统"),
-    ("mapping_missing", "库位还没对照"),
-    ("operation_invalid", "装卸动作不对"),
-    ("order_failed", "调度系统没接单"),
-    ("order_withdrawn", "调度系统撤单了"),
-    ("order_lost", "调度系统找不到这单"),
-    ("vehicle_unavailable", "没有可用的车"),
-    ("posting_failed", "库存没更新成功"),
-    ("conflict", "单据被改过"),
-    ("picking_not_ready", "库存单据被改回去了"),
-    ("picking_changed", "库存单据路线被改了"),
-    ("timeout", "太久没有进展"),
-    ("internal_error", "系统出错"),
+    ("rcs_unavailable", "Can't reach the dispatch system"),
+    ("mapping_missing", "Location not mapped yet"),
+    ("operation_invalid", "Wrong load or unload action"),
+    ("order_failed", "Dispatch system didn't accept it"),
+    ("order_withdrawn", "Dispatch system withdrew it"),
+    ("order_lost", "Dispatch system lost it"),
+    ("vehicle_unavailable", "No vehicle available"),
+    ("posting_failed", "Stock wasn't updated"),
+    ("conflict", "Transfer was edited"),
+    ("picking_not_ready", "Transfer was set back"),
+    ("picking_changed", "Transfer route changed"),
+    ("timeout", "No progress for too long"),
+    ("internal_error", "System error"),
 ]
 
-# what the primary button does for each reason
 PRIMARY_ACTION = {
     "mapping_missing": "fix_mapping",
     "operation_invalid": "fix_mapping",
@@ -33,30 +28,39 @@ PRIMARY_ACTION = {
 
 class AgvException(models.Model):
     _name = "agv.exception"
-    _description = "搬运单卡住的原因"
+    _description = "Transport task issue"
     _order = "priority, create_date desc"
 
-    name = fields.Char("标题", compute="_compute_title")
-    priority = fields.Integer("优先级", compute="_compute_priority", store=True)
-    task_id = fields.Many2one("agv.task", "搬运单", required=True, ondelete="cascade", index=True)
-    reason_code = fields.Selection(REASON_CODES, "为什么卡住", required=True)
-    detail = fields.Text("说明")
+    name = fields.Char("Title", compute="_compute_title")
+    priority = fields.Integer("Priority", compute="_compute_priority", store=True)
+    task_id = fields.Many2one("agv.task", "Transport task", required=True, ondelete="cascade", index=True)
+    reason_code = fields.Selection(REASON_CODES, "Reason", required=True)
+    raw_detail = fields.Text("Raw details")
+    detail = fields.Text("Details", compute="_compute_detail")
     state = fields.Selection(
-        [("open", "待处理"), ("claimed", "处理中"), ("resolved", "已解决")], "处理状态",
+        [("open", "Open"), ("claimed", "In progress"), ("resolved", "Resolved")], "Status",
         default="open", index=True,
     )
-    claimed_by = fields.Many2one("res.users", "处理人")
-    action_taken = fields.Char("怎么处理的")
-    resolved_at = fields.Datetime("解决时间")
-    reason_label = fields.Char("原因", compute="_compute_reason_label")
+    claimed_by = fields.Many2one("res.users", "Handled by")
+    action_taken = fields.Char("How it was handled")
+    resolved_at = fields.Datetime("Resolved at")
+    reason_label = fields.Char("Reason label", compute="_compute_reason_label")
     primary_action = fields.Char(compute="_compute_reason_label")
 
     @api.depends("reason_code")
+    @api.depends_context("lang")
     def _compute_reason_label(self):
-        labels = dict(self._fields["reason_code"].selection)
+        labels = selection_labels(self.env, "agv.exception", "reason_code")
         for record in self:
             record.reason_label = labels.get(record.reason_code, "")
             record.primary_action = PRIMARY_ACTION.get(record.reason_code, "retry")
+
+    @api.depends("reason_code", "raw_detail")
+    @api.depends_context("lang")
+    def _compute_detail(self):
+        Task = self.env["agv.task"]
+        for record in self:
+            record.detail = Task._explain(record.reason_code, record.raw_detail) if record.reason_code else False
 
     @api.depends("state")
     def _compute_priority(self):
@@ -65,36 +69,40 @@ class AgvException(models.Model):
             record.priority = order.get(record.state, 3)
 
     @api.depends("task_id", "reason_code")
+    @api.depends_context("lang")
     def _compute_title(self):
-        labels = dict(self._fields["reason_code"].selection)
+        labels = selection_labels(self.env, "agv.exception", "reason_code")
         for record in self:
-            ref = record.task_id.odoo_ref or "搬运单"
+            ref = record.task_id.odoo_ref or self.env._("Transport task")
             reason = labels.get(record.reason_code, "")
             record.name = f"{ref} · {reason}" if reason else ref
 
     @api.model
     def history_page(self, only_open=False, limit=60, offset=0):
-        """The 处理记录 page: newest first, grouped by day on the client."""
         domain = [("state", "!=", "resolved")] if only_open else []
         records = self.search(domain, order="create_date desc, id desc", limit=limit, offset=offset)
-        actions = {"auto": "自动恢复", "retry": "重试", "cancel": "取消了搬运单"}
+        _ = self.env._
         today = fields.Date.context_today(self)
         rows = []
         for record in records:
             local = fields.Datetime.context_timestamp(self, record.create_date)
-            days = (today - local.date()).days
-            day = "今天" if days == 0 else "昨天" if days == 1 else f"{local.month} 月 {local.day} 日"
-            if record.state == "resolved":
-                how = actions.get(record.action_taken, record.action_taken or "已解决")
-                who = record.claimed_by.name if record.claimed_by else ""
-                outcome = f"{who} {how}".strip() if how != "自动恢复" else how
+            day = day_label(self.env, local.date(), today)
+            who = record.claimed_by.name if record.claimed_by else ""
+            if record.state != "resolved":
+                outcome = _("Not resolved yet")
+            elif record.action_taken == "auto":
+                outcome = _("Recovered on its own")
+            elif record.action_taken == "cancel":
+                outcome = _("%s cancelled the task", who) if who else _("The task was cancelled")
+            elif record.action_taken == "retry":
+                outcome = _("%s retried", who) if who else _("Retried")
             else:
-                outcome = "还没解决"
+                outcome = record.action_taken or _("Resolved")
             rows.append(
                 {
                     "id": record.id,
                     "task_id": record.task_id.id,
-                    "ref": record.task_id.odoo_ref or "搬运单",
+                    "ref": record.task_id.odoo_ref or _("Transport task"),
                     "reason": record.reason_label,
                     "detail": record.detail or "",
                     "open": record.state != "resolved",
@@ -110,7 +118,6 @@ class AgvException(models.Model):
         }
 
     def action_open(self):
-        """Exceptions are handled on the task itself."""
         self.ensure_one()
         return self.task_id.action_open()
 
@@ -125,7 +132,6 @@ class AgvException(models.Model):
                 (task.target_location_id, task.target_location),
             ):
                 rows |= Map.find_for(location, path)
-        # one row: open it; none missing yet: create it prefilled; else the list
         missing = [
             (loc, path)
             for loc, path in ((task.source_location_id, task.source_location), (task.target_location_id, task.target_location))
@@ -135,7 +141,7 @@ class AgvException(models.Model):
             location, path = missing[0]
             return {
                 "type": "ir.actions.act_window",
-                "name": "新建库位对照",
+                "name": self.env._("New location mapping"),
                 "res_model": "agv.location.map",
                 "views": [(False, "form")],
                 "target": "new",
@@ -144,7 +150,7 @@ class AgvException(models.Model):
         if len(rows) == 1:
             return {
                 "type": "ir.actions.act_window",
-                "name": "库位对照",
+                "name": self.env._("Location mapping"),
                 "res_model": "agv.location.map",
                 "res_id": rows.id,
                 "views": [(False, "form")],
@@ -160,7 +166,7 @@ class AgvException(models.Model):
             record.task_id._retry_one()
             if record.task_id.state == "exception":
                 fresh = record.task_id.open_exception_id
-                raise UserError(f"还是没成功：{fresh.detail if fresh else '调度系统没接受这单'}")
+                raise UserError(self.env._("Still didn't work: %s", fresh.detail if fresh else self.env._("The dispatch system didn't accept this task.")))
 
     def action_cancel(self):
         for record in self:
