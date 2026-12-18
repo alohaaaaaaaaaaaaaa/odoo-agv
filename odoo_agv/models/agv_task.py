@@ -121,6 +121,7 @@ class AgvTask(models.Model):
 
     picking_id = fields.Many2one("stock.picking", "Transfer", index=True, ondelete="set null")
     move_line_id = fields.Many2one("stock.move.line", "Move line", ondelete="set null")
+    product_id = fields.Many2one("product.product", "Product", index=True)
     quantity = fields.Float("Quantity")
     goods = fields.Char("Goods", compute="_compute_goods")
     odoo_ref = fields.Char("Reference", index=True)
@@ -179,10 +180,20 @@ class AgvTask(models.Model):
             task.source_short = task.source_location_id.name or (task.source_location or "").split("/")[-1]
             task.target_short = task.target_location_id.name or (task.target_location or "").split("/")[-1]
 
-    @api.depends("picking_id.move_ids.product_id", "picking_id.move_ids.product_uom_qty", "move_line_id", "quantity")
+    @api.depends(
+        "picking_id.move_ids.product_id", "picking_id.move_ids.product_uom_qty",
+        "move_line_id", "move_line_id.product_id", "product_id", "quantity",
+    )
     @api.depends_context("lang")
     def _compute_goods(self):
         for task in self:
+            line = task.move_line_id
+            if line:
+                task.goods = f"{line.product_id.display_name} × {fmt_qty(task.quantity)}"
+                continue
+            if task.product_id:
+                task.goods = f"{task.product_id.display_name} × {fmt_qty(task.quantity)}"
+                continue
             moves = task.picking_id.move_ids.filtered(lambda m: m.state != "cancel")
             if moves:
                 first = moves[0]
@@ -333,9 +344,9 @@ class AgvTask(models.Model):
     @api.model
     def create_from_picking(self, picking, line):
         self.env.cr.execute(
-            "SELECT id FROM agv_task WHERE picking_id = %s AND state NOT IN "
+            "SELECT id FROM agv_task WHERE move_line_id = %s AND state NOT IN "
             "('posted', 'cancelled', 'compensated') LIMIT 1",
-            (picking.id,),
+            (line.id,),
         )
         if self.env.cr.fetchone():
             return self.browse()
@@ -343,6 +354,7 @@ class AgvTask(models.Model):
             {
                 "picking_id": picking.id,
                 "move_line_id": line.id,
+                "product_id": line.product_id.id,
                 "quantity": line.quantity or line.product_uom_qty,
                 "odoo_ref": picking.name,
                 "source_location_id": line.location_id.id,
@@ -359,24 +371,53 @@ class AgvTask(models.Model):
 
     def _picking_route(self):
         self.ensure_one()
-        picking = self.picking_id
-        line = picking.move_line_ids.filtered(lambda l: (l.quantity or 0) > 0)[:1]
+        line = self.move_line_id
+        picking = (line.picking_id if line else False) or self.picking_id
         if not line:
-            return line, picking.location_id, picking.location_dest_id, 0.0
-        return line, line.location_id, line.location_dest_id, line.quantity
+            return line, picking.location_id if picking else False, picking.location_dest_id if picking else False, 0.0
+        return line, line.location_id, line.location_dest_id, line.quantity or line.product_uom_qty
+
+    def _adopt_line(self):
+        """Re-attach a task to the new move line after Inventory reservation was redone."""
+        self.ensure_one()
+        picking = self.picking_id
+        if not picking or picking.state in ("done", "cancel"):
+            return self.env["stock.move.line"]
+        lines = picking.move_line_ids.filtered(
+            lambda l: (l.quantity or 0) > 0
+            and (not self.product_id or l.product_id == self.product_id)
+            and (not self.source_location_id or l.location_id == self.source_location_id)
+            and (not self.target_location_id or l.location_dest_id == self.target_location_id)
+        )
+        claimed = self.env["agv.task"].search(
+            [
+                ("id", "!=", self.id),
+                ("move_line_id", "in", lines.ids),
+                ("state", "not in", ("posted", "cancelled", "compensated")),
+            ]
+        ).mapped("move_line_id")
+        lines -= claimed
+        line = lines[:1]
+        if line:
+            self.write({"move_line_id": line.id, "product_id": line.product_id.id, "quantity": line.quantity})
+        return line
 
     def _sync_from_picking(self):
         self.ensure_one()
-        line, src, dst, qty = self._picking_route()
+        line = self.move_line_id or self._adopt_line()
+        if not line:
+            return False
+        src, dst, qty = line.location_id, line.location_dest_id, line.quantity or line.product_uom_qty
         vals = {}
-        if line and line != self.move_line_id:
-            vals["move_line_id"] = line.id
-        if line and qty != self.quantity:
+        if qty != self.quantity:
             vals["quantity"] = qty
         if src and src != self.source_location_id:
             vals.update(source_location_id=src.id, source_location=src.complete_name)
         if dst and dst != self.target_location_id:
             vals.update(target_location_id=dst.id, target_location=dst.complete_name)
+        picking = line.picking_id or self.picking_id
+        if picking and picking != self.picking_id:
+            vals.update(picking_id=picking.id, odoo_ref=picking.name)
         if vals:
             self.write(vals)
         return bool(vals)

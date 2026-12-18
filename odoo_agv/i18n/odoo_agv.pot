@@ -2223,3 +2223,21 @@ msgid ""
 "“%s” has no fleet station yet. Once the location mapping is set, the task is"
 " dispatched again."
 msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer changed; a new task is created for its current lines"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line for this task no longer exists."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was already updated by another task"
+msgstr ""

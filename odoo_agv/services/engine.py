@@ -38,6 +38,8 @@ EVENT_REASONS = (
     _lt("The stock transfer was deleted"),
     _lt("The stock transfer was done by hand in Inventory"),
     _lt("The stock transfer was done in Inventory, so no vehicle is needed"),
+    _lt("The stock transfer changed; a new task is created for its current lines"),
+    _lt("The stock transfer was already updated by another task"),
     _lt("Updating stock did not finish"),
     _lt("Updating stock failed and was rolled back"),
 )
@@ -159,7 +161,7 @@ class TaskEngine:
         task._resolve_exceptions("cancel")
 
     def _picking_gone(self, task):
-        picking = task.picking_id
+        picking = self._task_picking(task)
         if not picking:
             self._stop(task, "The stock transfer was deleted")
             return True
@@ -170,23 +172,30 @@ class TaskEngine:
 
 
     def scan(self):
-        Picking = self.env["stock.picking"]
-        pickings = Picking.search(
-            [
-                ("state", "=", "assigned"),
-                ("picking_type_id.code", "in", PICKING_CODES),
-            ],
-            limit=20,
-            order="id",
+        covered = set(
+            self.env["agv.task"]
+            .search(
+                [
+                    ("move_line_id", "!=", False),
+                    ("state", "not in", ("posted", "cancelled", "compensated")),
+                ]
+            )
+            .mapped("move_line_id")
+            .ids
         )
+        domain = [
+            ("picking_id.state", "=", "assigned"),
+            ("picking_id.picking_type_id.code", "in", PICKING_CODES),
+            ("quantity", ">", 0),
+        ]
+        if covered:
+            domain.append(("id", "not in", list(covered)))
+        lines = self.env["stock.move.line"].search(domain, limit=100, order="id")
         created = 0
-        for picking in pickings:
-            if picking.agv_task_ids.filtered(lambda t: t.state not in TERMINAL):
+        for line in lines:
+            if line.picking_id.state != "assigned":
                 continue
-            line = picking.move_line_ids.filtered(lambda l: (l.quantity or 0) > 0)[:1]
-            if not line:
-                continue
-            if self.env["agv.task"].create_from_picking(picking, line):
+            if self.env["agv.task"].create_from_picking(line.picking_id, line):
                 created += 1
         return created
 
@@ -216,10 +225,30 @@ class TaskEngine:
         for task in tasks:
             self._isolated(task, lambda task=task: self.dispatch_one(task))
 
+    def _task_picking(self, task):
+        line = task.move_line_id
+        picking = line.picking_id if line else task.picking_id
+        if picking and picking != task.picking_id:
+            task.write({"picking_id": picking.id, "odoo_ref": picking.name})
+        return picking
+
+    def _waiting_for_lines(self, task):
+        """True while another line of the same transfer has not been delivered yet."""
+        picking = self._task_picking(task)
+        if not picking:
+            return False
+        for line in picking.move_line_ids.filtered(lambda l: (l.quantity or 0) > 0):
+            tasks = self.env["agv.task"].search([("move_line_id", "=", line.id)])
+            if any(t.state not in ("confirmed", "posted", "cancelled", "compensated") for t in tasks):
+                return True
+            if not any(t.state in ("confirmed", "posted") for t in tasks):
+                return True
+        return False
+
     def _picking_ready_for_dispatch(self, task):
         if self._picking_gone(task):
             return False
-        picking = task.picking_id
+        picking = self._task_picking(task)
         if picking.state == "done":
             self._stop(task, "The stock transfer was done in Inventory, so no vehicle is needed")
             return False
@@ -234,6 +263,9 @@ class TaskEngine:
         if not self._picking_ready_for_dispatch(task):
             return False
         task._sync_from_picking()
+        if not task.move_line_id:
+            self._raise(task, "picking_changed", self.env._("The stock line for this task no longer exists."))
+            return False
         mapping, missing = self._mapping(task)
         if mapping is None:
             self._raise(task, "mapping_missing", "、".join(missing))
@@ -327,6 +359,11 @@ class TaskEngine:
             return
         if self._picking_gone(task):
             return
+        if not task.move_line_id:
+            picking = self._task_picking(task)
+            if picking and picking.state == "assigned":
+                self._stop(task, "The stock transfer changed; a new task is created for its current lines")
+                return
         changed = self._route_changed(task)
         if changed:
             self._raise(task, "picking_changed", changed)
@@ -404,7 +441,7 @@ class TaskEngine:
     def post(self):
         if not self.params.get_bool("odoo_agv.posting_enabled", True):
             return 0
-        tasks = self.env["agv.task"].search([("state", "=", "confirmed")], limit=10, order="id")
+        tasks = self.env["agv.task"].search([("state", "=", "confirmed")], order="id")
         posted = 0
         for task in tasks:
             if self._isolated(task, lambda task=task: self.post_one(task)):
@@ -414,19 +451,27 @@ class TaskEngine:
     def post_one(self, task):
         if task.state != "confirmed":
             return False
-        picking = task.picking_id
+        picking = self._task_picking(task)
         if not picking:
             self._stop(task, "The stock transfer was deleted")
             return False
         if picking.state == "done":
+            reason = "The stock transfer was done by hand in Inventory"
+            if picking.agv_task_id and picking.agv_task_id != task.task_id:
+                reason = "The stock transfer was already updated by another task"
             task._transition("posting", actor="system")
-            task._transition("posted", actor="system", reason="The stock transfer was done by hand in Inventory")
+            task._transition("posted", actor="system", reason=reason)
             return True
         if picking.state == "cancel":
             self._stop(task, "The stock transfer was cancelled in Inventory")
             return False
         if picking.state != "assigned":
             self._raise(task, "picking_not_ready", picking.state)
+            return False
+        if not task.move_line_id:
+            task._sync_from_picking()
+        if not task.move_line_id:
+            self._raise(task, "picking_changed", self.env._("The stock line for this task no longer exists."))
             return False
         changed = self._route_changed(task, target_only=True)
         if changed:
@@ -435,6 +480,8 @@ class TaskEngine:
                 task, "picking_changed",
                 f"delivered\n{task.target_location}\n{dst.complete_name}",
             )
+            return False
+        if self._waiting_for_lines(task):
             return False
         lines = [
             {"move_line_id": ml.id, "quantity": ml.quantity}
@@ -477,6 +524,8 @@ class TaskEngine:
 
     def _stalled(self, task, minutes):
         if task.state not in STALL_MINUTES:
+            return
+        if task.state == "confirmed" and self._waiting_for_lines(task):
             return
         if task.state == "dispatched" and (task.rcs_state or "").upper() in KERNEL_QUEUED:
             self._raise(task, "vehicle_unavailable", str(minutes))

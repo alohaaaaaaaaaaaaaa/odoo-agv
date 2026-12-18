@@ -2228,3 +2228,21 @@ msgid ""
 "“%s” has no fleet station yet. Once the location mapping is set, the task is"
 " dispatched again."
 msgstr "「%s」还没有对应的车队站点。配好库位对照后会自动重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer changed; a new task is created for its current lines"
+msgstr "库存单据已变化，系统会按它现在的明细重新生成任务"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line for this task no longer exists."
+msgstr "这张任务对应的库存明细已经不存在了。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock transfer was already updated by another task"
+msgstr "库存单据已经由另一张任务更新过了"

@@ -128,6 +128,68 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.state, "posted")
         self.assertEqual(picking.state, "done")
 
+    def test_multi_line_picking_waits_for_every_line(self):
+        """A transfer with lines to two destinations gets one task per line and posts only after both arrive."""
+        self._map_both()
+        dest2 = self.env["stock.location"].create(
+            {"name": "Line Side 2", "location_id": self.src.id, "usage": "internal"}
+        )
+        self.env["agv.location.map"].create(
+            {
+                "location_id": dest2.id,
+                "rcs_location": "Storage 03",
+                "load_operation": "Load cargo",
+                "unload_operation": "Unload cargo",
+            }
+        )
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.warehouse.int_type_id.id,
+                "location_id": self.src.id,
+                "location_dest_id": dest2.id,
+                "move_ids": [
+                    (0, 0, {
+                        "product_id": self.product.id,
+                        "product_uom_qty": 2,
+                        "uom_id": self.product.uom_id.id,
+                        "location_id": self.src.id,
+                        "location_dest_id": self.dst.id,
+                    }),
+                    (0, 0, {
+                        "product_id": self.product.id,
+                        "product_uom_qty": 3,
+                        "uom_id": self.product.uom_id.id,
+                        "location_id": self.src.id,
+                        "location_dest_id": dest2.id,
+                    }),
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        self.assertEqual(len(picking.move_line_ids), 2)
+        engine = TaskEngine(self.env)
+        engine.tick()
+        tasks = self.env["agv.task"].search([("picking_id", "=", picking.id)], order="id")
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual(set(tasks.mapped("target_location_id").ids), {self.dst.id, dest2.id})
+
+        first, second = tasks
+        self.fake.orders[first.rcs_order]["state"] = "FINISHED"
+        self.fake.orders[second.rcs_order]["state"] = "BEING_PROCESSED"
+        engine.tick()
+        self.assertEqual(first.state, "confirmed")
+        self.assertEqual(picking.state, "assigned")
+        self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, self.dst), 0)
+        self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, dest2), 0)
+
+        self.fake.orders[second.rcs_order]["state"] = "FINISHED"
+        engine.tick()
+        self.assertEqual(picking.state, "done")
+        self.assertEqual(set(tasks.mapped("state")), {"posted"})
+        self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, self.dst), 2)
+        self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, dest2), 3)
+
 
     def test_fixing_the_mapping_redispatches(self):
         self._unmap()

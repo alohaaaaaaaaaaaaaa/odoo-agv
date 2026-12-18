@@ -35,6 +35,8 @@ class StockPicking(models.Model):
         )
         picking = Picking.browse(self.id)
         picking.invalidate_recordset()
+        if picking.state == "done":
+            return {"status": "duplicate", "picking_id": picking.id}
 
         if expected_write_date and str(picking.write_date) != expected_write_date:
             return {
