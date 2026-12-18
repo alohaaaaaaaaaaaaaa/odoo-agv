@@ -11,6 +11,7 @@ REASON_CODES = [
     ("order_withdrawn", "Dispatch system withdrew it"),
     ("order_lost", "Dispatch system lost it"),
     ("vehicle_unavailable", "No vehicle available"),
+    ("overweight", "Load is too heavy"),
     ("posting_failed", "Stock wasn't updated"),
     ("conflict", "Transfer was edited"),
     ("picking_not_ready", "Transfer was set back"),

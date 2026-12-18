@@ -1,5 +1,5 @@
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import psycopg2
 
@@ -40,6 +40,7 @@ EVENT_REASONS = (
     _lt("The stock transfer was done in Inventory, so no vehicle is needed"),
     _lt("The stock transfer changed; a new task is created for its current lines"),
     _lt("The stock transfer was already updated by another task"),
+    _lt("The stock transfer is marked as not using AGV"),
     _lt("Updating stock did not finish"),
     _lt("Updating stock failed and was rolled back"),
 )
@@ -168,6 +169,9 @@ class TaskEngine:
         if picking.state == "cancel":
             self._stop(task, "The stock transfer was cancelled in Inventory")
             return True
+        if picking.agv_skip:
+            self._stop(task, "The stock transfer is marked as not using AGV")
+            return True
         return False
 
 
@@ -177,7 +181,11 @@ class TaskEngine:
             .search(
                 [
                     ("move_line_id", "!=", False),
+                    "|",
                     ("state", "not in", ("posted", "cancelled", "compensated")),
+                    "&",
+                    ("state", "=", "cancelled"),
+                    ("cancelled_by_hand", "=", True),
                 ]
             )
             .mapped("move_line_id")
@@ -186,11 +194,15 @@ class TaskEngine:
         domain = [
             ("picking_id.state", "=", "assigned"),
             ("picking_id.picking_type_id.code", "in", PICKING_CODES),
+            ("picking_id.agv_skip", "=", False),
             ("quantity", ">", 0),
         ]
         if covered:
             domain.append(("id", "not in", list(covered)))
         lines = self.env["stock.move.line"].search(domain, limit=100, order="id")
+        lines = lines.sorted(
+            key=lambda l: (l.picking_id.priority != "1", l.picking_id.scheduled_date or datetime.max, l.id)
+        )
         created = 0
         for line in lines:
             if line.picking_id.state != "assigned":
@@ -219,9 +231,10 @@ class TaskEngine:
         ), []
 
     def dispatch(self):
-        tasks = self.env["agv.task"].search(
-            [("state", "in", ("created", "retrying"))], limit=20, order="id"
-        )
+        tasks = self.env["agv.task"].search([("state", "in", ("created", "retrying"))])
+        tasks = tasks.sorted(
+            key=lambda t: (t.priority != "1", t.scheduled_date or datetime.max, t.id)
+        )[:20]
         for task in tasks:
             self._isolated(task, lambda task=task: self.dispatch_one(task))
 
@@ -245,6 +258,26 @@ class TaskEngine:
                 return True
         return False
 
+    def _task_weight_kg(self, task):
+        line = task.move_line_id
+        product = line.product_id if line else False
+        if not line or not product or not product.weight:
+            return 0.0
+        qty = line.uom_id._compute_quantity(line.quantity or 0, product.uom_id)
+        weight = qty * product.weight
+        weight_uom = product.product_tmpl_id._get_weight_uom_id_from_ir_config_parameter()
+        return weight_uom._compute_quantity(weight, self.env.ref("uom.product_uom_kgm"))
+
+    def _check_load_limit(self, task):
+        limit = float(self.params.get_str("odoo_agv.max_load_kg") or 0)
+        if limit <= 0:
+            return True
+        weight = self._task_weight_kg(task)
+        if weight > limit + 1e-9:
+            self._raise(task, "overweight", f"{weight:g} kg > {limit:g} kg")
+            return False
+        return True
+
     def _picking_ready_for_dispatch(self, task):
         if self._picking_gone(task):
             return False
@@ -265,6 +298,8 @@ class TaskEngine:
         task._sync_from_picking()
         if not task.move_line_id:
             self._raise(task, "picking_changed", self.env._("The stock line for this task no longer exists."))
+            return False
+        if not self._check_load_limit(task):
             return False
         mapping, missing = self._mapping(task)
         if mapping is None:
@@ -464,6 +499,9 @@ class TaskEngine:
             return True
         if picking.state == "cancel":
             self._stop(task, "The stock transfer was cancelled in Inventory")
+            return False
+        if picking.agv_skip:
+            self._stop(task, "The stock transfer is marked as not using AGV")
             return False
         if picking.state != "assigned":
             self._raise(task, "picking_not_ready", picking.state)

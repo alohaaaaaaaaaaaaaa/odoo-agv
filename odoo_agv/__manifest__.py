@@ -1,7 +1,7 @@
 {
     "name": "Transport",
     "summary": "Send stock transfers to AGVs and update stock when they deliver",
-    "version": "20.0.4.0.2",
+    "version": "20.0.5.0.0",
     "category": "Inventory/Inventory",
     "author": "Elton Pang",
     "maintainer": "Elton Pang",

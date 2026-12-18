@@ -60,7 +60,8 @@ What is moving, what was completed today, and what is stuck.
 
 ### 3.2 Transport tasks
 
-Vehicle, route, goods and the five-stage progress for each task: Queued → Assigned → In transit → Delivered → Stock updated.
+Vehicle, route, goods and the five-stage progress for each line: Queued → Assigned → In transit → Delivered → Stock updated.
+When one transfer has several lines, each line gets its own transport task; the transfer posts only after every line has arrived.
 
 ![Transport tasks](assets/odoo-tasks-en.png)
 
@@ -82,7 +83,7 @@ Map Odoo locations to stations on the fleet map. Stations and load/unload operat
 
 ### 3.5 Settings
 
-Dispatch URL and credentials, automatic dispatch, and dispatch notifications. Changes save automatically and the connection is checked immediately.
+Dispatch URL and credentials, automatic dispatch, dispatch notifications, and maximum load per trip (kg, 0 = no limit). Changes save automatically and the connection is checked immediately.
 
 ![Settings](assets/odoo-settings-en.png)
 
@@ -109,9 +110,9 @@ sequenceDiagram
     O->>O: Post inventory
 ```
 
-- **Dispatch**: the order is sent as soon as the picking becomes Ready; no waiting for a scheduled task.
+- **Dispatch**: the order is sent as soon as the picking becomes Ready; no waiting for a scheduled task. Starred (urgent) transfers go first, and transfers marked “Not handled by AGV” are skipped.
 - **Callback**: with dispatch notifications configured, stock is updated within one or two seconds of delivery; without them, it is checked every minute.
-- **Manual intervention**: cancelling the picking in Odoo stops the vehicle; changing the route prompts a re-dispatch; manually completing the picking closes the transport task.
+- **Manual intervention**: cancelling the picking in Odoo stops the vehicle; changing the route prompts a re-dispatch; manually completing the picking closes the transport task; a task cancelled by hand is not created again.
 
 ## 5. Key design decisions
 
@@ -171,6 +172,7 @@ Configure under “Transport → Settings”:
 | Location not mapped | Location not mapped | Add the mapping; dispatch resumes automatically |
 | Dispatch system unreachable | Can't reach the dispatch system | Check URL, credentials and network, then retry |
 | No vehicle available | No vehicle available | Do nothing; a vehicle will be dispatched when one is available |
+| Load too heavy | Load is too heavy | Lower the quantity, split the transfer, or raise the limit in Settings |
 | No progress for too long | No progress for too long | Retry; the original order keeps being tracked |
 | Inventory update failed | Stock wasn't updated | Retry; only the posting is retried, no second dispatch |
 | Picking changed | The change is shown | Follow the prompt |

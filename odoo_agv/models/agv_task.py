@@ -117,11 +117,14 @@ class AgvTask(models.Model):
     state = fields.Selection(TASK_STATES, "Status", default="created", index=True)
     state_label = fields.Char("Status text", compute="_compute_state_label")
     state_since = fields.Datetime("In this status since", default=fields.Datetime.now, index=True)
+    cancelled_by_hand = fields.Boolean("Cancelled by hand", readonly=True, copy=False)
     seq = fields.Integer("Event count", default=0)
 
     picking_id = fields.Many2one("stock.picking", "Transfer", index=True, ondelete="set null")
     move_line_id = fields.Many2one("stock.move.line", "Move line", ondelete="set null")
     product_id = fields.Many2one("product.product", "Product", index=True)
+    priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], "Priority", default="0", index=True)
+    scheduled_date = fields.Datetime("Scheduled", index=True)
     quantity = fields.Float("Quantity")
     goods = fields.Char("Goods", compute="_compute_goods")
     odoo_ref = fields.Char("Reference", index=True)
@@ -343,18 +346,19 @@ class AgvTask(models.Model):
 
     @api.model
     def create_from_picking(self, picking, line):
-        self.env.cr.execute(
-            "SELECT id FROM agv_task WHERE move_line_id = %s AND state NOT IN "
-            "('posted', 'cancelled', 'compensated') LIMIT 1",
-            (line.id,),
-        )
-        if self.env.cr.fetchone():
+        for task in self.search([("move_line_id", "=", line.id)]):
+            if task.state in ("posted", "compensated"):
+                continue
+            if task.state == "cancelled" and not task.cancelled_by_hand:
+                continue
             return self.browse()
         task = self.create(
             {
                 "picking_id": picking.id,
                 "move_line_id": line.id,
                 "product_id": line.product_id.id,
+                "priority": picking.priority or "0",
+                "scheduled_date": picking.scheduled_date,
                 "quantity": line.quantity or line.product_uom_qty,
                 "odoo_ref": picking.name,
                 "source_location_id": line.location_id.id,
@@ -418,6 +422,10 @@ class AgvTask(models.Model):
         picking = line.picking_id or self.picking_id
         if picking and picking != self.picking_id:
             vals.update(picking_id=picking.id, odoo_ref=picking.name)
+        if picking and (picking.priority or "0") != (self.priority or "0"):
+            vals["priority"] = picking.priority or "0"
+        if picking and picking.scheduled_date != self.scheduled_date:
+            vals["scheduled_date"] = picking.scheduled_date
         if vals:
             self.write(vals)
         return bool(vals)
@@ -558,6 +566,7 @@ class AgvTask(models.Model):
                 except RcsError:
                     note = "Cancelled by hand. Couldn't reach the dispatch system: check there that the vehicle has stopped."
             task._transition("cancelled", actor=self.env.user.name, reason=note)
+            task.write({"cancelled_by_hand": True})
             task._resolve_exceptions("cancel")
         return True
 
@@ -642,6 +651,11 @@ class AgvTask(models.Model):
                     old=old, new=new,
                 )
             return _("%s. Retry withdraws the old dispatch order and dispatches on the new route.", text)
+        if code == "overweight":
+            return _(
+                "This task is heavier than the load limit (%s). Lower the quantity, split the transfer, or raise the limit in Settings.",
+                text,
+            )
         if code == "internal_error":
             return _("Something unexpected went wrong with this task: %s. You can retry; if it keeps happening, send the technical details to your administrator.", text)
         return text[:160]

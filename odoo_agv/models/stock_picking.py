@@ -18,6 +18,7 @@ class StockPicking(models.Model):
         "unique(agv_task_id)",
         "This AGV task has already been posted.",
     )
+    agv_skip = fields.Boolean("Not handled by AGV", default=False, copy=True)
 
     def post_agv_move(self, task_id, lines, expected_write_date=None):
         self.ensure_one()
@@ -108,7 +109,13 @@ class StockPicking(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
-        if "state" in vals or "location_dest_id" in vals or "location_id" in vals:
+        if (
+            "state" in vals
+            or "location_dest_id" in vals
+            or "location_id" in vals
+            or "agv_skip" in vals
+            or "priority" in vals
+        ):
             self._agv_wake()
         return result
 

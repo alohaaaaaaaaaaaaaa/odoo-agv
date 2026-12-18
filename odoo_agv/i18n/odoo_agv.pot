@@ -2241,3 +2241,63 @@ msgstr ""
 #: code:addons/odoo_agv/services/engine.py:0
 msgid "The stock transfer was already updated by another task"
 msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Not handled by AGV"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Load is too heavy"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Max load per trip (kg)"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Maximum load per trip (kg). 0 means no limit; it is a guard per trip, not a per-vehicle capacity."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The stock transfer is marked as not using AGV"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task is heavier than the load limit (%s). Lower the quantity, split the transfer, or raise the limit in Settings."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Normal"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Urgent"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Scheduled"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Product"
+msgstr ""

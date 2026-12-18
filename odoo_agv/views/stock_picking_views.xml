@@ -14,6 +14,9 @@
                     </div>
                 </button>
             </div>
+            <field name="origin" position="after">
+                <field name="agv_skip"/>
+            </field>
         </field>
     </record>
 </odoo>

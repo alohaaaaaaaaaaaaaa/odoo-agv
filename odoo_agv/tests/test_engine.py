@@ -190,6 +190,87 @@ class TestEngine(TransactionCase):
         self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, self.dst), 2)
         self.assertEqual(self.env["stock.quant"]._get_available_quantity(self.product, dest2), 3)
 
+    def test_cancel_by_hand_is_not_created_again(self):
+        self._map_both()
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        with patch("odoo.addons.odoo_agv.services.rcs_client.RcsClient", lambda env: self.fake):
+            task.action_cancel()
+        engine.tick()
+        self.assertEqual(
+            self.env["agv.task"].search_count([("picking_id", "=", picking.id)]), 1,
+            "a task cancelled by a person must not come back on the next scan",
+        )
+        self.assertEqual(task.state, "cancelled")
+
+    def test_urgent_transfer_is_dispatched_first(self):
+        self._map_both()
+        normal = self._picking()
+        urgent = self._picking()
+        urgent.priority = "1"
+        TaskEngine(self.env).tick()
+        tasks = self.env["agv.task"].search([("picking_id", "in", [normal.id, urgent.id])])
+        by_picking = {task.picking_id.id: task for task in tasks}
+        self.assertEqual(by_picking[urgent.id].priority, "1")
+        self.assertEqual(next(iter(self.fake.orders)), by_picking[urgent.id].task_id)
+
+    def test_transfer_marked_as_skipped_gives_no_task(self):
+        self._map_both()
+        picking = self._picking()
+        picking.agv_skip = True
+        TaskEngine(self.env).tick()
+        self.assertFalse(self._task(picking))
+        self.assertFalse(self.fake.orders)
+
+    def test_marking_a_transfer_as_skipped_stops_the_task(self):
+        self._map_both()
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        picking.agv_skip = True
+        engine.tick()
+        self.assertEqual(task.state, "cancelled")
+        self.assertIn(task.rcs_order, self.fake.withdrawn)
+
+    def test_overweight_task_waits_for_a_higher_limit(self):
+        self._map_both()
+        heavy = self.env["product.product"].create(
+            {"name": "Heavy", "type": "consu", "is_storable": True, "weight": 10}
+        )
+        self.env["stock.quant"]._update_available_quantity(heavy, self.src, 10)
+        self.env["ir.config_parameter"].sudo().set_str("odoo_agv.max_load_kg", "20")
+        picking = self.env["stock.picking"].create(
+            {
+                "picking_type_id": self.warehouse.int_type_id.id,
+                "location_id": self.src.id,
+                "location_dest_id": self.dst.id,
+                "move_ids": [
+                    (0, 0, {
+                        "product_id": heavy.id,
+                        "product_uom_qty": 3,
+                        "uom_id": heavy.uom_id.id,
+                        "location_id": self.src.id,
+                        "location_dest_id": self.dst.id,
+                    })
+                ],
+            }
+        )
+        picking.action_confirm()
+        picking.action_assign()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        self.assertEqual(task.open_exception_code, "overweight")
+        self.assertIn("30 kg", task.open_exception_detail)
+        self.assertFalse(self.fake.orders)
+
+        self.env["ir.config_parameter"].sudo().set_str("odoo_agv.max_load_kg", "40")
+        task.action_retry()
+        self.assertEqual(task.state, "dispatched")
+
 
     def test_fixing_the_mapping_redispatches(self):
         self._unmap()

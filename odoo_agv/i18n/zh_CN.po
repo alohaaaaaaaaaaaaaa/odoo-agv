@@ -2246,3 +2246,63 @@ msgstr "这张任务对应的库存明细已经不存在了。"
 #: code:addons/odoo_agv/services/engine.py:0
 msgid "The stock transfer was already updated by another task"
 msgstr "库存单据已经由另一张任务更新过了"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Not handled by AGV"
+msgstr "不走 AGV"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Load is too heavy"
+msgstr "载重超限"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Max load per trip (kg)"
+msgstr "单趟最大载重（kg）"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Maximum load per trip (kg). 0 means no limit; it is a guard per trip, not a per-vehicle capacity."
+msgstr "单趟最大载重（kg）。0 表示不限制；这是每趟的保险，不是按车辆的能力。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The stock transfer is marked as not using AGV"
+msgstr "这张调拨单标记为不走 AGV"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "This task is heavier than the load limit (%s). Lower the quantity, split the transfer, or raise the limit in Settings."
+msgstr "这张任务超过载重上限（%s）。可以减小数量、拆分调拨单，或在设置里调高上限。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Normal"
+msgstr "普通"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Urgent"
+msgstr "紧急"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Scheduled"
+msgstr "计划时间"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Product"
+msgstr "产品"

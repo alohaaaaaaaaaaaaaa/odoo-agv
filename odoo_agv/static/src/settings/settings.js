@@ -71,6 +71,13 @@ export class AgvSettings extends Component {
                                t-att-checked="this.state.values.posting_enabled"
                                t-on-change="(ev) => this.toggle('posting_enabled', ev.target.checked)"/>
                     </label>
+                    <label class="agv-set-row">
+                        <span t-out="this.text.maxLoad"/>
+                        <input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"
+                               t-att-value="this.state.values.max_load_kg"
+                               t-on-input="(ev) => this.edit('max_load_kg', ev.target.value)"
+                               t-on-change="() => this.flush()"/>
+                    </label>
                 </section>
                 <p class="agv-set-foot" t-out="this.automationHint"/>
 
@@ -131,6 +138,7 @@ export class AgvSettings extends Component {
         automation: _t("Automation"),
         autoDispatch: _t("Auto-dispatch"),
         posting: _t("Update stock on delivery"),
+        maxLoad: _t("Max load per trip (kg)"),
         notifications: _t("Dispatch system notifications"),
         odooAddress: _t("Odoo address"),
         secret: _t("Secret"),
@@ -157,6 +165,7 @@ export class AgvSettings extends Component {
         if (!v.posting_enabled) {
             parts.push(_t("After delivery, validate the transfer in Inventory yourself."));
         }
+        parts.push(_t("Maximum load per trip (kg). 0 means no limit; it is a guard per trip, not a per-vehicle capacity."));
         return parts.join(" ");
     }
 

@@ -11,6 +11,7 @@ from .agv_task import compact_time
 PREFIX = "odoo_agv."
 TEXT_KEYS = ("rcs_url", "rcs_user", "site_code", "odoo_url")
 BOOL_KEYS = ("auto_dispatch", "posting_enabled")
+MAX_LOAD_KEY = "odoo_agv.max_load_kg"
 PASSWORD_KEY = "odoo_agv.rcs_password"
 WEBHOOK_SECRET_KEY = "odoo_agv.webhook_secret"
 
@@ -29,6 +30,7 @@ class AgvSettings(models.AbstractModel):
         params = self._check()
         values = {key: params.get_str(PREFIX + key) or "" for key in TEXT_KEYS}
         values.update({key: params.get_bool(PREFIX + key, True) for key in BOOL_KEYS})
+        values["max_load_kg"] = float(params.get_str(MAX_LOAD_KEY) or 0)
         values["has_password"] = bool(params.get_str(PASSWORD_KEY))
         values["webhook"] = self._webhook(params)
         values["status"] = self._status(params)
@@ -51,6 +53,12 @@ class AgvSettings(models.AbstractModel):
         for key in BOOL_KEYS:
             if key in values:
                 params.set_bool(PREFIX + key, bool(values[key]))
+        if "max_load_kg" in values:
+            try:
+                limit = max(0.0, float(values["max_load_kg"] or 0))
+            except (TypeError, ValueError):
+                limit = 0.0
+            params.set_str(MAX_LOAD_KEY, str(limit))
         if values.get("password"):
             params.set_str(PASSWORD_KEY, values["password"])
             changed_connection = True

@@ -34,6 +34,12 @@ class TestSettings(TransactionCase):
         self.assertFalse(self.params.get_bool("odoo_agv.auto_dispatch", True))
         self.assertFalse(self.Settings.load()["auto_dispatch"])
 
+    def test_max_load(self):
+        self.Settings.save({"max_load_kg": "25.5"})
+        self.assertEqual(self.Settings.load()["max_load_kg"], 25.5)
+        self.Settings.save({"max_load_kg": "-3"})
+        self.assertEqual(self.Settings.load()["max_load_kg"], 0.0)
+
     def test_status_says_connected_in_few_words(self):
         self.params.set_str("odoo_agv.rcs_url", "https://rcs.example.com")
         self.params.set_str("odoo_agv.last_error", "")
