@@ -1,4 +1,5 @@
 from odoo.tests import TransactionCase, tagged
+from psycopg2 import IntegrityError
 
 
 @tagged("post_install", "-at_install")
@@ -68,7 +69,7 @@ class TestPostAgvMove(TransactionCase):
         picking = self._ready_picking()
         move_line = picking.move_line_ids[0]
 
-        result = picking.post_agv_move(
+        result = picking._post_agv_move(
             "task-success", [{"move_line_id": move_line.id, "quantity": 5}]
         )
 
@@ -84,8 +85,8 @@ class TestPostAgvMove(TransactionCase):
         move_line = picking.move_line_ids[0]
         lines = [{"move_line_id": move_line.id, "quantity": 5}]
 
-        first = picking.post_agv_move("task-dup", lines)
-        second = picking.post_agv_move("task-dup", lines)
+        first = picking._post_agv_move("task-dup", lines)
+        second = picking._post_agv_move("task-dup", lines)
 
         self.assertEqual(first["status"], "posted")
         self.assertEqual(second["status"], "duplicate")
@@ -95,7 +96,7 @@ class TestPostAgvMove(TransactionCase):
         picking = self._ready_picking(qty=10)
         move_line = picking.move_line_ids[0]
 
-        result = picking.post_agv_move(
+        result = picking._post_agv_move(
             "task-partial", [{"move_line_id": move_line.id, "quantity": 4}]
         )
 
@@ -112,7 +113,7 @@ class TestPostAgvMove(TransactionCase):
         picking = self._ready_picking()
         move_line = picking.move_line_ids[0]
 
-        result = picking.post_agv_move(
+        result = picking._post_agv_move(
             "task-zero", [{"move_line_id": move_line.id, "quantity": 0}]
         )
 
@@ -124,7 +125,7 @@ class TestPostAgvMove(TransactionCase):
     def test_unknown_move_line_rejected(self):
         picking = self._ready_picking()
 
-        result = picking.post_agv_move(
+        result = picking._post_agv_move(
             "task-bad-line", [{"move_line_id": 999999999, "quantity": 1}]
         )
 
@@ -135,7 +136,7 @@ class TestPostAgvMove(TransactionCase):
         picking = self._ready_picking()
         move_line = picking.move_line_ids[0]
 
-        result = picking.post_agv_move(
+        result = picking._post_agv_move(
             "task-conflict",
             [{"move_line_id": move_line.id, "quantity": 5}],
             expected_write_date="1999-01-01 00:00:00",
@@ -152,6 +153,6 @@ class TestPostAgvMove(TransactionCase):
         first.agv_task_id = "task-shared"
         self.env.flush_all()
 
-        with self.assertRaises(Exception):
+        with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             second.agv_task_id = "task-shared"
             self.env.flush_all()

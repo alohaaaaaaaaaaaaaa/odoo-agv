@@ -309,7 +309,7 @@ class TestEngine(TransactionCase):
         engine.tick()
         task = self._task(picking)
         self.fake.orders[task.rcs_order]["state"] = "FINISHED"
-        with patch.object(type(picking), "post_agv_move", side_effect=Exception("db busy")):
+        with patch.object(type(picking), "_post_agv_move", side_effect=Exception("db busy")):
             engine.tick()
         self.assertEqual(task.state, "exception")
         self.assertEqual(task.open_exception_code, "posting_failed")
@@ -326,14 +326,14 @@ class TestEngine(TransactionCase):
         engine.tick()
         for picking in (good, bad):
             self.fake.orders[self._task(picking).rcs_order]["state"] = "FINISHED"
-        original = type(good).post_agv_move
+        original = type(good)._post_agv_move
 
         def flaky(picking, *args, **kwargs):
             if picking.id == bad.id:
                 raise Exception("boom")
             return original(picking, *args, **kwargs)
 
-        with patch.object(type(good), "post_agv_move", flaky):
+        with patch.object(type(good), "_post_agv_move", flaky):
             engine.tick()
         self.assertEqual(self._task(good).state, "posted")
         self.assertEqual(self._task(bad).state, "exception")

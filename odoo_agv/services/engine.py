@@ -207,7 +207,7 @@ class TaskEngine:
         for line in lines:
             if line.picking_id.state != "assigned":
                 continue
-            if self.env["agv.task"].create_from_picking(line.picking_id, line):
+            if self.env["agv.task"]._create_from_picking(line.picking_id, line):
                 created += 1
         return created
 
@@ -312,6 +312,7 @@ class TaskEngine:
         ]
         attempt = (task.rcs_attempt or 0) + 1
         order_name = task.task_id if attempt == 1 else f"{task.task_id}-{attempt}"
+        task._capture_delivery()
         try:
             result = self.client.create_order(order_name, destinations, idempotency_key=order_name)
         except RcsError as exc:
@@ -532,7 +533,7 @@ class TaskEngine:
         task._transition("posting", actor="system")
         try:
             with self.env.cr.savepoint():
-                result = picking.post_agv_move(task.task_id, lines)
+                result = picking._post_agv_move(task.task_id, lines)
         except Exception as exc:  # noqa: BLE001
             task.invalidate_recordset()
             task._transition("confirmed", actor="system", reason="Updating stock failed and was rolled back")

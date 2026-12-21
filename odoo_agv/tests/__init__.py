@@ -6,3 +6,4 @@ from . import test_engine
 from . import test_post_agv_move
 from . import test_settings
 from . import test_i18n
+from . import test_delivery

@@ -345,7 +345,7 @@ class AgvTask(models.Model):
         return True
 
     @api.model
-    def create_from_picking(self, picking, line):
+    def _create_from_picking(self, picking, line):
         for task in self.search([("move_line_id", "=", line.id)]):
             if task.state in ("posted", "compensated"):
                 continue

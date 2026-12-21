@@ -129,7 +129,7 @@ exception_picking = make_picking(
 line = exception_picking.move_line_ids[:1]
 if line:
     from odoo.addons.odoo_agv.services.engine import TaskEngine
-    task = env["agv.task"].create_from_picking(exception_picking, line)
+    task = env["agv.task"]._create_from_picking(exception_picking, line)
     TaskEngine(env).dispatch_one(task)
 
 history_picking = make_picking(
@@ -138,8 +138,8 @@ history_picking = make_picking(
 )
 history_line = history_picking.move_line_ids[:1]
 if history_line:
-    history_task = env["agv.task"].create_from_picking(history_picking, history_line)
-    history_picking.post_agv_move(
+    history_task = env["agv.task"]._create_from_picking(history_picking, history_line)
+    history_picking._post_agv_move(
         history_task.task_id,
         [{"move_line_id": history_line.id, "quantity": history_line.quantity}],
     )
@@ -164,7 +164,7 @@ cancel_picking = make_picking(
 )
 cancel_line = cancel_picking.move_line_ids[:1]
 if cancel_line:
-    cancel_task = env["agv.task"].create_from_picking(cancel_picking, cancel_line)
+    cancel_task = env["agv.task"]._create_from_picking(cancel_picking, cancel_line)
     cancel_task.action_cancel()
     cancel_picking.action_cancel()
 
