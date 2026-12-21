@@ -1,5 +1,7 @@
-from odoo.exceptions import AccessError
-from odoo.tests import HttpCase, TransactionCase, tagged, new_test_user
+from unittest.mock import MagicMock, patch
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -17,9 +19,78 @@ class TestSettings(TransactionCase):
         self.assertEqual(self.params.get_str("odoo_agv.rcs_password"), "s3cret")
 
     def test_empty_password_keeps_the_saved_one(self):
-        self.Settings.save({"password": "keep-me"})
+        self.Settings.save({"rcs_url": "https://rcs.example.com", "rcs_user": "odoo", "password": "keep-me"})
         self.Settings.save({"rcs_user": "odoo", "password": ""})
         self.assertEqual(self.params.get_str("odoo_agv.rcs_password"), "keep-me")
+
+    def test_new_login_or_server_cannot_reuse_old_credentials(self):
+        self.Settings.save({"rcs_url": "https://first.example.com", "rcs_user": "one", "password": "s3cret"})
+        self.params.set_str("odoo_agv.changes_cursor", "87")
+        self.assertFalse(self.Settings.save({"rcs_user": "two", "password": ""})["has_password"])
+        self.assertEqual(self.params.get_str("odoo_agv.changes_cursor"), "87")
+        self.Settings.save({"password": "new-account"})
+        self.assertFalse(self.Settings.save({"rcs_url": "https://second.example.com"})["has_password"])
+        self.assertFalse(self.params.get_str("odoo_agv.changes_cursor"))
+        with self.assertRaises(UserError):
+            self.Settings.save({
+                "password": "stale-tab",
+                "password_target": {"rcs_url": "https://first.example.com", "rcs_user": "two"},
+            })
+        self.assertFalse(self.Settings.load()["has_password"])
+
+    def test_odoo_address_alone_does_not_reset_dispatch_credentials(self):
+        self.Settings.save({"rcs_url": "https://first.example.com", "rcs_user": "one", "password": "s3cret"})
+        self.params.set_str("odoo_agv.token", "working")
+        self.assertTrue(self.Settings.save({"odoo_url": "http://odoo:8069"})["has_password"])
+        self.assertEqual(self.params.get_str("odoo_agv.token"), "working")
+
+    def test_only_valid_base_addresses_are_saved(self):
+        self.assertEqual(self.Settings.save({"rcs_url": "http://api"})["rcs_url"], "http://api")
+        self.assertEqual(self.Settings.save({"rcs_url": "http://[::1]:8000/proxy/api/"})["rcs_url"], "http://[::1]:8000/proxy")
+        for key in ("rcs_url", "odoo_url"):
+            for address in (
+                "ftp://host", "http://", "https://name:pwd@host", "http://host:99999", "http://host:bad",
+                "https://host?q=1", "http://host#here", "http://host/|secret", "http://host,extra",
+                "https://bad host", "https://bad\nhost", "https://bad\\host",
+            ):
+                with self.subTest(key=key, address=address), self.assertRaises(UserError):
+                    self.Settings.save({key: address})
+
+    def test_first_connection_of_migrated_company_requires_the_original_site(self):
+        company = self.env["res.company"].create({"name": "AGV legacy site"})
+        settings = self.Settings.sudo().with_company(company)
+        self.env["agv.task"].sudo().with_company(company).create({
+            "odoo_ref": "OLD", "state": "dispatched", "rcs_order": "old-order",
+            "dispatch_payload": {"legacy": True, "base": "https://old.example", "site": "A", "order": "old-order"},
+        })
+        with self.assertRaises(UserError):
+            settings.save({"rcs_url": "https://other.example"})
+        data = settings.save({"rcs_url": "https://old.example"})
+        self.assertEqual(data["site_code"], "A")
+        self.assertFalse(data["has_password"])
+
+    def test_live_dispatch_prevents_target_switch_only_in_its_company(self):
+        self.Settings.save({"rcs_url": "http://original", "site_code": "A"})
+        self.params.set_str("odoo_agv.changes_cursor", "19")
+        task = self.env["agv.task"].sudo().create({
+            "odoo_ref": "TEST/SWITCH", "state": "exception", "rcs_order": "uncertain-order",
+        })
+        for values in ({"rcs_url": "http://new"}, {"rcs_url": ""}, {"site_code": "B"}):
+            with self.assertRaises(UserError):
+                self.Settings.save(values)
+        self.assertEqual(self.Settings.load()["site_code"], "A")
+        self.assertEqual(self.params.get_str("odoo_agv.changes_cursor"), "19")
+        company = self.env["res.company"].create({"name": "AGV independent site"})
+        other = self.Settings.sudo().with_company(company)
+        other.save({"rcs_url": "http://second", "site_code": "C", "password": "second", "auto_dispatch": False})
+        other.save({"site_code": "D"})
+        self.assertEqual(other.load()["site_code"], "D")
+        self.assertEqual(self.Settings.load()["rcs_url"], "http://original")
+        self.assertFalse(self.Settings.load()["has_password"])
+        self.assertFalse(other.load()["auto_dispatch"])
+        task._transition("cancelled", actor="test")
+        self.Settings.save({"site_code": "B"})
+        self.assertFalse(self.params.get_str("odoo_agv.changes_cursor"))
 
     def test_changing_the_address_forgets_the_old_verdict(self):
         self.params.set_str("odoo_agv.rcs_url", "https://a.example.com")
@@ -39,6 +110,20 @@ class TestSettings(TransactionCase):
         self.assertEqual(self.Settings.load()["max_load_kg"], 25.5)
         self.Settings.save({"max_load_kg": "-3"})
         self.assertEqual(self.Settings.load()["max_load_kg"], 0.0)
+        for bad in ("nan", "Infinity", "abc"):
+            with self.assertRaises(UserError):
+                self.Settings.save({"max_load_kg": bad})
+
+    def test_older_rcs_does_not_imply_verified_permissions(self):
+        self.params.set_str("odoo_agv.rcs_url", "https://rcs.example.com")
+        self.params.set_str("odoo_agv.last_error", "")
+        self.params.set_str("odoo_agv.last_ok_at", "2026-01-01 00:00:00")
+        with patch("odoo.addons.odoo_agv.models.agv_settings.RcsClient") as client:
+            client.return_value.ping.return_value = {"vehicles": 2, "permissions_verified": False}
+            self.assertIn("could not be verified", self.Settings.test()["status"]["detail"])
+            self.assertIn("could not be verified", self.Settings.load()["status"]["detail"])
+            client.return_value.ping.return_value = {"vehicles": 2, "permissions_verified": True}
+            self.assertNotIn("could not be verified", self.Settings.test()["status"]["detail"])
 
     def test_status_says_connected_in_few_words(self):
         self.params.set_str("odoo_agv.rcs_url", "https://rcs.example.com")
@@ -56,6 +141,37 @@ class TestSettings(TransactionCase):
 
 @tagged("post_install", "-at_install")
 class TestListPages(TransactionCase):
+    def test_company_and_location_identity_take_precedence_over_path(self):
+        Map = self.env["agv.location.map"].sudo()
+        company = self.env["res.company"].create({"name": "AGV separate map"})
+        other = Map.with_company(company)
+        location, duplicate = self.env["stock.location"].create([
+            {"name": "Shared text", "usage": "internal"}, {"name": "Shared text", "usage": "internal"},
+        ])
+        linked = Map.create({"location_id": location.id, "rcs_location": "One"})
+        path = location.complete_name
+        fallback = other.create({"odoo_location": path, "rcs_location": "Two"})
+        self.assertEqual(Map.find_for(location, path), linked)
+        self.assertFalse(Map.find_for(duplicate, path))
+        self.assertFalse(Map.find_for(False, path))
+        self.assertEqual(other.find_for(False, path), fallback)
+        self.assertFalse(other.find_for(location, path))
+        self.assertNotIn(fallback.id, [r["id"] for r in Map.page_data()["rows"]])
+        self.assertNotIn(linked.id, [r["id"] for r in other.page_data()["rows"]])
+
+    def test_mapping_changes_respect_paused_dispatch(self):
+        Map = self.env["agv.location.map"]
+        with patch.object(type(self.env["agv.task"]), "_retry_where", return_value=0) as retry:
+            self.env["agv.settings"].save({"auto_dispatch": False})
+            row = Map.create({"odoo_location": "Test/Pause", "rcs_location": "One"})
+            row.write({"rcs_location": "Two"})
+            retry.assert_not_called()
+            self.env["agv.settings"].save({"auto_dispatch": True})
+            row.with_context(agv_no_heal=True).write({"rcs_location": "Three"})
+            retry.assert_not_called()
+            row.write({"rcs_location": "Four"})
+            retry.assert_called_once()
+
     def test_map_page_lists_rows_and_what_is_waiting(self):
         location = self.env["stock.location"].create({"name": "Unmapped Bay", "usage": "internal"})
         task = self.env["agv.task"].create({
@@ -86,7 +202,6 @@ class TestListPages(TransactionCase):
 @tagged("post_install", "-at_install")
 class TestClientAnswers(TransactionCase):
     def test_a_web_page_instead_of_json_is_a_clear_error(self):
-        from unittest.mock import MagicMock, patch
         from ..services.rcs_client import RcsClient, RcsError
 
         page = MagicMock(status_code=200, content=b"<!doctype html>", text="<!doctype html>")
@@ -95,14 +210,14 @@ class TestClientAnswers(TransactionCase):
         params.set_str("odoo_agv.rcs_url", "https://rcs.invalid")
         params.set_str("odoo_agv.token", "t")
         params.set_str("odoo_agv.token_expires", "9999999999")
-        with patch("odoo.addons.odoo_agv.services.rcs_client.requests.request", return_value=page):
-            with self.assertRaises(RcsError) as caught:
-                RcsClient(self.env).vehicles()
+        with (
+            patch("odoo.addons.odoo_agv.services.rcs_client.requests.request", return_value=page),
+            self.assertRaises(RcsError) as caught,
+        ):
+            RcsClient(self.env).vehicles()
         self.assertIn("did not return API data", str(caught.exception))
 
     def test_check_never_raises(self):
-        from unittest.mock import patch
-
         self.env["ir.config_parameter"].sudo().set_str("odoo_agv.rcs_url", "https://rcs.invalid")
         with patch("odoo.addons.odoo_agv.models.agv_settings.RcsClient") as client:
             client.return_value.ping.side_effect = KeyError("sites")
@@ -110,8 +225,8 @@ class TestClientAnswers(TransactionCase):
         self.assertEqual(status["tone"], "bad")
 
     def test_one_timeout_per_tick_not_one_per_task(self):
-        from unittest.mock import patch
         import requests
+
         from ..services.rcs_client import RcsClient, RcsError
 
         params = self.env["ir.config_parameter"].sudo()
@@ -160,6 +275,8 @@ class TestWebhook(TransactionCase):
         self.assertFalse(signature_ok("s3cret", "1765180801", body, good))
         self.assertFalse(signature_ok("other", "1765180800", body, good))
         self.assertFalse(signature_ok("", "1765180800", body, good))
+        self.assertFalse(signature_ok("s3cret", "1765180800", body, "sha256=" + "é" * 64))
+        self.assertFalse(signature_ok("s3cret", "1765180800", body, good + "\n"))
 
 
 @tagged("post_install", "-at_install")
@@ -179,7 +296,7 @@ class TestWhoSeesIt(TransactionCase):
 
 @tagged("post_install", "-at_install")
 class TestWebhookRoute(HttpCase):
-    def _post(self, body, secret=None, timestamp=None):
+    def _post(self, body, secret=None, timestamp=None, path="/odoo_agv/rcs/webhook"):
         import hashlib
         import hmac
         import json
@@ -190,13 +307,31 @@ class TestWebhookRoute(HttpCase):
         secret = secret or self.env["agv.settings"].load()["webhook"]["secret"]
         sig = "sha256=" + hmac.new(secret.encode(), f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
         return self.url_open(
-            "/odoo_agv/rcs/webhook", data=raw,
+            path, data=raw,
             headers={"Content-Type": "application/json", "X-RCS-Timestamp": ts, "X-RCS-Signature": sig},
         )
 
     def test_rejects_bad_signature_and_old_requests(self):
         self.assertEqual(self._post({"order": "x"}, secret="wrong").status_code, 403)
         self.assertEqual(self._post({"order": "x"}, timestamp=1).status_code, 403)
+
+    def test_rejects_malformed_signed_changes(self):
+        for change in ([], None, {}, {"order": 12}, {"order": "bad/path"}, {"order": "x", "event_id": True}):
+            with self.subTest(change=change):
+                self.assertEqual(self._post(change).status_code, 400)
+
+    def test_company_route_and_secret_are_bound(self):
+        company = self.env["res.company"].create({"name": "AGV webhook destination"})
+        hook = self.env["agv.settings"].sudo().with_company(company).load()["webhook"]
+        path = f"/odoo_agv/rcs/webhook/{company.id}"
+        self.assertTrue(hook["url"].endswith(path))
+        payload = {"event_id": 9, "order": "test-hook"}
+        self.assertEqual(self._post(payload, path=path).status_code, 403)
+        self.assertEqual(self._post(payload, secret=hook["secret"]).status_code, 403)
+        with patch("odoo.addons.odoo_agv.services.engine.TaskEngine.handle_order", autospec=True, return_value=False) as handler:
+            response = self._post(payload, path=path, secret=hook["secret"])
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(handler.call_args.args[0].env.company.id, company.id)
 
     def test_delivered_order_is_posted_through_the_route(self):
         from unittest.mock import patch
@@ -223,7 +358,9 @@ class TestWebhookRoute(HttpCase):
         picking.action_confirm()
         picking.action_assign()
         fake = FakeRcs(self.env)
-        with patch.object(engine_module, "RcsClient", lambda env: fake):
+        with patch.object(engine_module, "RcsClient", lambda env: fake), patch.object(
+            engine_module.TaskEngine, "_after_commit", engine_module.TaskEngine._send_prepared
+        ):
             engine_module.TaskEngine(self.env).scan()
             task = self.env["agv.task"].search([("picking_id", "=", picking.id)])
             engine_module.TaskEngine(self.env).dispatch_one(task)

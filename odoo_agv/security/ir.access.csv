@@ -1,6 +1,10 @@
 id,name,model_id,group_id/id,operation,domain
-access_agv_task_user,agv.task user,agv.task,odoo_agv.group_agv_user,crud,
+access_agv_task_user,agv.task user,agv.task,odoo_agv.group_agv_user,r,
 access_agv_event_user,agv.task.event user,agv.task.event,odoo_agv.group_agv_user,r,
-access_agv_exception_user,agv.exception user,agv.exception,odoo_agv.group_agv_user,crud,
+access_agv_exception_user,agv.exception user,agv.exception,odoo_agv.group_agv_user,r,
 access_agv_map_user,agv.location.map read,agv.location.map,odoo_agv.group_agv_user,r,
 access_agv_map_manager,agv.location.map write,agv.location.map,odoo_agv.group_agv_manager,crud,
+agv_task_comp_rule,agv.task multi-company,agv.task,,crud,"[('company_id', 'in', company_ids)]"
+agv_task_event_comp_rule,agv.task.event multi-company,agv.task.event,,crud,"[('task_id.company_id', 'in', company_ids)]"
+agv_exception_comp_rule,agv.exception multi-company,agv.exception,,crud,"[('task_id.company_id', 'in', company_ids)]"
+agv_location_map_comp_rule,agv.location.map multi-company,agv.location.map,,crud,"[('company_id', 'in', company_ids)]"

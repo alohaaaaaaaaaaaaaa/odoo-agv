@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase
 
 
@@ -38,7 +38,7 @@ class TestTaskState(TransactionCase):
         task._transition("dispatched", actor="test")
         self.assertEqual(task.state, "dispatched")
 
-    def test_plain_user_can_move_a_task(self):
+    def test_plain_user_must_use_controlled_actions(self):
         group = self.env.ref("odoo_agv.group_agv_user")
         base_user = self.env.ref("base.group_user")
         user = self.env["res.users"].create(
@@ -49,6 +49,17 @@ class TestTaskState(TransactionCase):
             }
         )
         task = self._task()
-        task.with_user(user)._transition("dispatched", actor="user")
-        self.assertEqual(task.state, "dispatched")
+        with self.assertRaises(AccessError):
+            task.with_user(user).write({"state": "dispatched"})
+        with self.assertRaises(AccessError):
+            task.with_user(user).unlink()
+        task.with_user(user).action_cancel()
+        self.assertEqual(task.state, "cancelled")
         self.assertEqual(len(task.event_ids), 1)
+
+    def test_action_cannot_cross_company_even_with_both_companies_selected(self):
+        other = self.env["res.company"].create({"name": "Remote warehouse"})
+        task = self.env["agv.task"].with_company(other).create({"odoo_ref": "OTHER"})
+        with self.assertRaises(AccessError):
+            task.with_context(allowed_company_ids=[self.env.company.id, other.id]).action_cancel()
+        self.assertEqual(task.state, "created")

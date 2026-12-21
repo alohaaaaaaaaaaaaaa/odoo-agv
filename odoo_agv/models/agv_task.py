@@ -1,13 +1,17 @@
+import logging
 import uuid
 from html import escape
+from typing import ClassVar
 
 from babel.dates import format_date, format_skeleton
-
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import babel_locale_parse
 from odoo.tools.translate import LazyTranslate
 
+from ..services.connection import Connection
+
+_logger = logging.getLogger(__name__)
 _lt = LazyTranslate(__name__)
 
 TASK_STATES = [
@@ -41,9 +45,11 @@ SYSTEM_ACTORS = {"system", "test", None, False}
 
 EVENT_REASONS = (
     _lt("Cancelled by hand"),
-    _lt("Cancelled by hand. Couldn't reach the dispatch system: check there that the vehicle has stopped."),
-    _lt("Cancelled by hand. The vehicle was told to stop."),
+    _lt("Previous dispatch result unknown. Check the original order."),
     _lt("Dispatching again"),
+    _lt("Goods checked. Previous order was %s."),
+    _lt("Delivery reviewed. Inventory handled separately."),
+    _lt("Goods verified. Resubmitting the original request."),
     _lt("Following the dispatch order again"),
     _lt("Updating stock again"),
 )
@@ -57,19 +63,8 @@ FLOW_LABELS = {
     "posted": _lt("Stock updated"),
 }
 
-RESUME_AT = {
-    "posting_failed": "confirmed",
-    "conflict": "confirmed",
-    "picking_not_ready": "confirmed",
-    "timeout": None,
-    "vehicle_unavailable": None,
-    "picking_changed": None,
-    "internal_error": None,
-}
-BULK_RETRY = (
-    "rcs_unavailable", "order_failed", "order_withdrawn", "order_lost",
-    "vehicle_unavailable", "timeout", "internal_error",
-)
+BULK_RETRY = ("rcs_unavailable", "vehicle_unavailable", "timeout")
+POSTING_ISSUES = ("posting_failed", "conflict", "picking_not_ready", "delivery_review")
 
 
 def user_locale(env):
@@ -110,6 +105,17 @@ class AgvTask(models.Model):
     _order = "create_date desc, id desc"
     _rec_name = "odoo_ref"
 
+    company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
+    _identity_uniq = models.Constraint("unique(task_id)", "This task ID is already in use.")
+    _order_uniq = models.Constraint("unique(rcs_order)", "This dispatch order is already linked to a task.")
+
+    def init(self):
+        self.env.cr.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS agv_task_active_move_line
+            ON agv_task (move_line_id) WHERE move_line_id IS NOT NULL
+            AND state NOT IN ('posted', 'cancelled', 'compensated')
+        """)
+
     task_id = fields.Char(
         "Internal ID", required=True, index=True, copy=False,
         default=lambda self: str(uuid.uuid4()),
@@ -137,6 +143,11 @@ class AgvTask(models.Model):
 
     rcs_order = fields.Char("Dispatch order", index=True)
     rcs_state = fields.Char("Dispatch status")
+    dispatch_payload = fields.Json("Dispatch request", copy=False, readonly=True)
+    withdraw_intent = fields.Selection(
+        [("manual", "Cancel task"), ("system", "Transfer stopped"), ("reroute", "Change route")],
+        "Withdrawal reason", copy=False, readonly=True,
+    )
     rcs_attempt = fields.Integer("Dispatch attempts", default=0)
     vehicle = fields.Char("Vehicle")
     when = fields.Char("Created", compute="_compute_when")
@@ -152,6 +163,7 @@ class AgvTask(models.Model):
     open_exception_detail = fields.Text("Details", compute="_compute_open_exception")
     open_exception_code = fields.Char(compute="_compute_open_exception")
     can_retry = fields.Boolean(compute="_compute_open_exception")
+    can_redispatch = fields.Boolean(compute="_compute_open_exception")
     can_dispatch = fields.Boolean(compute="_compute_open_exception")
     auto_dispatch = fields.Boolean(compute="_compute_open_exception")
     open_exception_code_stored = fields.Char("Issue code", index=True, copy=False)
@@ -214,10 +226,12 @@ class AgvTask(models.Model):
                 else:
                     task.goods = self.env._("%s units", fmt_qty(task.quantity))
 
-    @api.depends("state", "vehicle", "state_since", "open_exception_reason", "event_ids.reason", "event_ids.reason_args")
+    @api.depends("state", "rcs_state", "vehicle", "state_since", "open_exception_reason", "event_ids.reason", "event_ids.reason_args")
     @api.depends_context("lang")
     def _compute_status_line(self):
-        auto = self.env["ir.config_parameter"].sudo().get_bool("odoo_agv.auto_dispatch", True)
+        params = Connection(self.env)
+        auto = params.get_bool("odoo_agv.auto_dispatch", True)
+        posting = params.get_bool("odoo_agv.posting_enabled", True)
         for task in self:
             _ = self.env._
             vehicle = task.vehicle or _("The vehicle")
@@ -226,13 +240,15 @@ class AgvTask(models.Model):
                 "retrying": _("Dispatching again"),
                 "dispatched": _("%(vehicle)s is on its way to %(place)s", vehicle=vehicle, place=task.source_short),
                 "transporting": _("%(vehicle)s is taking it to %(place)s", vehicle=vehicle, place=task.target_short),
-                "confirmed": _("Delivered. Updating stock now."),
+                "confirmed": _("Delivered. Updating stock now.") if posting else _("Delivered. Validate the transfer in Inventory."),
                 "posting": _("Updating stock"),
                 "posted": _("Done. Stock is updated."),
                 "cancelled": task._cancel_note(),
                 "compensated": _("Reversed"),
                 "exception": task.open_exception_reason or _("Needs attention"),
             }.get(task.state, "")
+            if task.state == "dispatched" and task.rcs_state == "SUBMITTING":
+                line = _("Waiting for the dispatch receipt.")
             task.status_line = line
 
     @api.depends("state", "event_ids.to_state")
@@ -300,18 +316,23 @@ class AgvTask(models.Model):
             parts.append("</div>")
             task.timeline_html = "".join(parts)
 
-    @api.depends("exception_ids.state", "exception_ids.reason_code", "exception_ids.raw_detail")
+    @api.depends("state", "rcs_state", "rcs_order", "exception_ids.state", "exception_ids.reason_code", "exception_ids.raw_detail")
     @api.depends_context("lang")
     def _compute_open_exception(self):
         labels = selection_labels(self.env, "agv.exception", "reason_code")
-        auto = self.env["ir.config_parameter"].sudo().get_bool("odoo_agv.auto_dispatch", True)
+        auto = Connection(self.env).get_bool("odoo_agv.auto_dispatch", True)
         for task in self:
             exception = task.exception_ids.filtered(lambda e: e.state in ("open", "claimed"))[:1]
             task.open_exception_id = exception
             task.open_exception_code = exception.reason_code or False
             task.open_exception_reason = labels.get(exception.reason_code) if exception else False
             task.open_exception_detail = exception.detail or False
-            task.can_retry = task.state in ("exception", "retrying")
+            task.can_redispatch = bool(
+                task.state == "exception" and task.rcs_order
+                and task.rcs_state in ("WITHDRAWN", "FAILED", "UNROUTABLE")
+                and exception.reason_code in ("order_withdrawn", "order_failed")
+            )
+            task.can_retry = task.state in ("exception", "retrying") and not task.can_redispatch
             task.auto_dispatch = auto
             task.can_dispatch = task.state == "created" and not auto
 
@@ -346,6 +367,9 @@ class AgvTask(models.Model):
 
     @api.model
     def _create_from_picking(self, picking, line):
+        if (picking.company_id != self.env.company or line.company_id != self.env.company
+                or line.picking_id != picking or line.quantity <= 0):
+            return self.browse()
         for task in self.search([("move_line_id", "=", line.id)]):
             if task.state in ("posted", "compensated"):
                 continue
@@ -354,12 +378,13 @@ class AgvTask(models.Model):
             return self.browse()
         task = self.create(
             {
+                "company_id": picking.company_id.id,
                 "picking_id": picking.id,
                 "move_line_id": line.id,
                 "product_id": line.product_id.id,
                 "priority": picking.priority or "0",
                 "scheduled_date": picking.scheduled_date,
-                "quantity": line.quantity or line.product_uom_qty,
+                "quantity": line.quantity,
                 "odoo_ref": picking.name,
                 "source_location_id": line.location_id.id,
                 "target_location_id": line.location_dest_id.id,
@@ -379,7 +404,7 @@ class AgvTask(models.Model):
         picking = (line.picking_id if line else False) or self.picking_id
         if not line:
             return line, picking.location_id if picking else False, picking.location_dest_id if picking else False, 0.0
-        return line, line.location_id, line.location_dest_id, line.quantity or line.product_uom_qty
+        return line, line.location_id, line.location_dest_id, line.quantity
 
     def _adopt_line(self):
         """Re-attach a task to the new move line after Inventory reservation was redone."""
@@ -389,6 +414,8 @@ class AgvTask(models.Model):
             return self.env["stock.move.line"]
         lines = picking.move_line_ids.filtered(
             lambda l: (l.quantity or 0) > 0
+            and (not self.delivery_snapshot or self._matches_line(l))
+            and (not self.rcs_order or self.delivery_snapshot)
             and (not self.product_id or l.product_id == self.product_id)
             and (not self.source_location_id or l.location_id == self.source_location_id)
             and (not self.target_location_id or l.location_dest_id == self.target_location_id)
@@ -400,8 +427,9 @@ class AgvTask(models.Model):
                 ("state", "not in", ("posted", "cancelled", "compensated")),
             ]
         ).mapped("move_line_id")
-        lines -= claimed
-        line = lines[:1]
+        if len(lines) != 1 or claimed:
+            return self.env["stock.move.line"]
+        line = lines
         if line:
             self.write({"move_line_id": line.id, "product_id": line.product_id.id, "quantity": line.quantity})
         return line
@@ -409,10 +437,12 @@ class AgvTask(models.Model):
     def _sync_from_picking(self):
         self.ensure_one()
         line = self.move_line_id or self._adopt_line()
-        if not line:
+        if not line or line.picking_id != self.picking_id or self.rcs_order:
             return False
-        src, dst, qty = line.location_id, line.location_dest_id, line.quantity or line.product_uom_qty
+        src, dst, qty = line.location_id, line.location_dest_id, line.quantity
         vals = {}
+        if line.product_id != self.product_id:
+            vals["product_id"] = line.product_id.id
         if qty != self.quantity:
             vals["quantity"] = qty
         if src and src != self.source_location_id:
@@ -420,8 +450,6 @@ class AgvTask(models.Model):
         if dst and dst != self.target_location_id:
             vals.update(target_location_id=dst.id, target_location=dst.complete_name)
         picking = line.picking_id or self.picking_id
-        if picking and picking != self.picking_id:
-            vals.update(picking_id=picking.id, odoo_ref=picking.name)
         if picking and (picking.priority or "0") != (self.priority or "0"):
             vals["priority"] = picking.priority or "0"
         if picking and picking.scheduled_date != self.scheduled_date:
@@ -449,18 +477,33 @@ class AgvTask(models.Model):
         return last.from_state if last else "created"
 
 
+    def _for_action(self):
+        self.check_access("read")
+        if not self.env.su and not self.env.user.has_group("odoo_agv.group_agv_user"):
+            raise AccessError(self.env._("You cannot manage transport tasks."))
+        if any(task.company_id != self.env.company for task in self):
+            raise AccessError(self.env._("Switch to the company that owns this transfer."))
+        pickings = self.mapped("picking_id")
+        if pickings:
+            pickings.check_access("write")
+        return self.sudo()
+
     def action_retry(self):
-        if len(self) == 1:
-            self._retry_one()
+        tasks = self._for_action()
+        if len(tasks) == 1:
+            tasks._retry_one()
             return True
-        return self._retry_each()
+        return tasks._retry_each()
 
     def _retry_each(self):
+        from ..services.engine import TaskEngine
+
+        engine = TaskEngine(self.env)
         fixed = stuck = 0
-        for task in self.filtered(lambda t: t.state in ("exception", "retrying")):
+        for task in self.filtered(lambda t: t.state == "exception"):
             try:
                 with self.env.cr.savepoint():
-                    task._retry_one()
+                    task._retry_one(bulk=True, engine=engine)
             except UserError:
                 pass
             if task.state == "exception":
@@ -496,88 +539,132 @@ class AgvTask(models.Model):
         if not lock_task(self.env, self):
             raise UserError(self.env._("The system is working on this task. Try again in a few seconds."))
 
-    def _retry_one(self):
-        from ..services.engine import TaskEngine
+    def _retry_one(self, bulk=False, automatic=False, engine=None):
+        from ..services.engine import KERNEL_LIVE, WATCHED, TaskEngine
 
         self.ensure_one()
-        task = self
-        task._lock_or_raise()
-        if task.state not in ("exception", "retrying"):
+        self._lock_or_raise()
+        if self.state not in ("exception", "retrying"):
             raise UserError(self.env._("This task doesn't need a retry."))
-        engine = TaskEngine(self.env)
-        code = task.open_exception_code
-        before = task._state_before_exception()
-        resume = RESUME_AT.get(code, "dispatch")
-        if resume is None:
-            resume = before if before in ("dispatched", "transporting", "confirmed") else "dispatch"
+        engine = engine or TaskEngine(self.env)
+        code = self.open_exception_code_stored
+        if bulk and code not in BULK_RETRY:
+            return
+        if automatic and (self.rcs_order or not engine.params.get_bool("odoo_agv.auto_dispatch", True)):
+            return
+        if code == "order_conflict" or self.can_redispatch:
+            raise UserError(self.env._("Verify the original order and the goods before dispatching again."))
+        if code == "delivery_review":
+            if self.picking_id.state != "done":
+                raise UserError(self.env._("Check the goods and validate the transfer in Inventory first."))
+            self.write({"withdraw_intent": False})
+        if self.withdraw_intent:
+            engine._read_order(self)
+            if (self.withdraw_intent and self.open_exception_code_stored == "withdraw_pending"
+                    and self.rcs_state in KERNEL_LIVE):
+                engine._after_commit(self, "withdraw")
+            return
         user = self.env.user.name
-        _ = self.env._
-        if code == "picking_changed" and resume != "confirmed":
-            if task.rcs_order:
-                try:
-                    engine.client.withdraw(task.rcs_order)
-                except Exception:  # noqa: BLE001
-                    raise UserError(_("Couldn't withdraw the old dispatch order. The vehicle may still be on the old route. Try again later.")) from None
-            resume = "dispatch"
-        if resume in ("dispatched", "transporting") and task.rcs_order:
-            task._transition(resume, actor=user, reason="Following the dispatch order again")
-            engine.poll_one(task)
-        elif resume == "confirmed":
-            task._transition("confirmed", actor=user, reason="Updating stock again")
-            engine.post_one(task)
+        if code in POSTING_ISSUES or self._state_before_exception() == "confirmed":
+            self._transition("confirmed", actor=user, reason="Updating stock again")
+            engine.post_one(self)
+        elif self.rcs_order:
+            if code == "picking_changed":
+                engine.request_withdraw(self, "reroute")
+            elif code in WATCHED:
+                engine.recheck(self)
+            else:
+                engine._read_order(self)
         else:
-            if task.state == "exception":
-                task._transition("retrying", actor=user, reason="Dispatching again")
-            engine.dispatch_one(task)
+            if self.state == "exception":
+                self._transition("retrying", actor=user, reason="Dispatching again")
+            engine.dispatch_one(self, manual=not automatic)
+
+    def action_recover_missing(self):
+        from ..services.engine import TaskEngine
+
+        task = self._for_action()
+        task.ensure_one()
+        if not self.env.user.has_group("odoo_agv.group_agv_manager"):
+            raise AccessError(self.env._("Only transport managers can recover a missing order."))
+        task._lock_or_raise()
+        TaskEngine(task.env).recover_missing(task)
+        return True
+
+    def action_close_review(self):
+        task = self._for_action()
+        task.ensure_one()
+        task._lock_or_raise()
+        if (not self.env.user.has_group("odoo_agv.group_agv_manager")
+                or task.state != "exception"
+                or task.open_exception_code_stored not in ("delivery_review", "order_conflict")
+                or (task.open_exception_code_stored == "delivery_review"
+                    and task.rcs_state not in ("FINISHED", "FAILED", "UNROUTABLE"))
+                or (task.picking_id and task.picking_id.state not in ("cancel", "done") and not task.picking_id.agv_skip)):
+            raise UserError(self.env._("Reconcile the cancelled or excluded transfer in Inventory first."))
+        task.write({"withdraw_intent": False, "cancelled_by_hand": True})
+        task._transition("cancelled", actor=self.env.user.name, reason="Delivery reviewed. Inventory handled separately.")
+        return True
+
+    def action_redispatch(self):
+        from ..services.engine import TaskEngine
+
+        task = self._for_action()
+        task.ensure_one()
+        task._lock_or_raise()
+        if not task.can_redispatch:
+            raise UserError(self.env._("Verify the original order and the goods before dispatching again."))
+        engine = TaskEngine(task.env)
+        task._transition("retrying", actor=self.env.user.name,
+                         reason="Goods checked. Previous order was %s.", reason_args=task.rcs_order)
+        task.write({"rcs_order": False, "rcs_state": False, "withdraw_intent": False,
+                    "dispatch_payload": False, "delivery_snapshot": False})
+        engine.dispatch_one(task, manual=True)
+        return True
 
     def action_dispatch_now(self):
         from ..services.engine import TaskEngine
 
-        engine = TaskEngine(self.env)
-        for task in self:
+        tasks = self._for_action()
+        engine = TaskEngine(tasks.env)
+        for task in tasks:
             task._lock_or_raise()
             if task.state != "created":
                 raise UserError(self.env._("A vehicle was already dispatched for this task."))
-            engine.dispatch_one(task)
+            engine.dispatch_one(task, manual=True)
         return True
 
     @api.model
     def retry_all_stuck(self):
-        tasks = self.search(
-            [("state", "=", "exception"), ("open_exception_code_stored", "in", BULK_RETRY)]
-        )
-        return tasks._retry_each()
+        tasks = self.search([
+            ("company_id", "=", self.env.company.id), ("state", "=", "exception"),
+            ("open_exception_code_stored", "in", BULK_RETRY),
+        ])
+        return tasks._for_action()._retry_each()
 
     def action_cancel(self):
-        from ..services.rcs_client import RcsClient, RcsError
+        from ..services.engine import TaskEngine
 
-        client = None
-        _ = self.env._
-        for task in self:
+        tasks = self._for_action()
+        engine = TaskEngine(tasks.env)
+        for task in tasks:
             task._lock_or_raise()
             if task.state in TERMINAL:
-                raise UserError(_("This task has already finished and can't be cancelled."))
-            note = "Cancelled by hand"
-            if task.rcs_order and task.state in ("dispatched", "transporting", "exception", "retrying"):
-                client = client or RcsClient(self.env)
-                try:
-                    client.withdraw(task.rcs_order)
-                    note = "Cancelled by hand. The vehicle was told to stop."
-                except RcsError:
-                    note = "Cancelled by hand. Couldn't reach the dispatch system: check there that the vehicle has stopped."
-            task._transition("cancelled", actor=self.env.user.name, reason=note)
-            task.write({"cancelled_by_hand": True})
-            task._resolve_exceptions("cancel")
+                raise UserError(self.env._("This task has already finished and can't be cancelled."))
+            engine.request_withdraw(task, "manual")
         return True
 
     @api.model
-    def retry_where(self, domain):
-        tasks = self.search([("state", "=", "exception")] + domain)
+    def _retry_where(self, domain):
+        from ..services.engine import TaskEngine
+
+        engine = TaskEngine(self.env)
+        tasks = self.search([("company_id", "=", self.env.company.id), ("state", "=", "exception")] + domain)
         done = 0
         for task in tasks:
             try:
                 with self.env.cr.savepoint():
-                    task._retry_one()
+                    task._retry_one(automatic=True, engine=engine)
                     done += 1 if task.state != "exception" else 0
             except UserError:
                 continue
@@ -590,14 +677,28 @@ class AgvTask(models.Model):
         _ = self.env._
         text = detail or ""
         lowered = text.lower()
+        if code == "order_conflict":
+            return _("The order or site does not match the saved request. Check both systems before handling the goods.")
+        if code in ("order_lost", "result_unknown"):
+            return _("The outcome is unknown. Retry only checks the original order. Verify the vehicle and goods in RCS.")
+        if code == "withdraw_pending":
+            return _("Waiting for withdrawal confirmation. Check the vehicle in RCS. No replacement will be sent.")
+        if code == "delivery_review":
+            return _("The order ended before cancellation was confirmed. Check the goods and reconcile the transfer in Inventory.")
+        if code == "dispatch_paused":
+            return _("Auto-dispatch is paused. Dispatch it yourself.")
+        if code == "route_unreachable":
+            return _("Check the route between the two mapped stations in RCS.")
+        if code == "weight_unknown":
+            return _("Set a positive product weight to check the load limit.")
         if code == "operation_invalid" or "not a valid operation" in lowered:
             match = re.search(r"(\w+) is not a valid operation for location (?:destination )?(.+?)[\"\]\s]*$", text)
             if match:
                 return _(
-                    "Station “%(station)s” doesn't support “%(operation)s”. Once the location mapping is fixed, the task is dispatched again.",
+                    "Station “%(station)s” doesn't support “%(operation)s”. Check the location mapping.",
                     station=match.group(2).strip(), operation=match.group(1),
                 )
-            return _("A load or unload action in the location mapping isn't supported by its station. Once the mapping is fixed, the task is dispatched again.")
+            return _("Check the station and its supported actions in the location mapping.")
         if code == "rcs_unavailable":
             if "no rcs-web address" in lowered:
                 return _("No dispatch system address yet. Add it in Settings.")
@@ -609,13 +710,13 @@ class AgvTask(models.Model):
                 return _("The dispatch system isn't responding. Check the network and that the dispatch system is running.")
             return _("Can't reach the dispatch system. Check the address and the network.")
         if code == "mapping_missing":
+            if not Connection(self.env).get_bool("odoo_agv.auto_dispatch", True):
+                return _("Map “%s” to a fleet station and retry manually.", text)
             return _("“%s” has no fleet station yet. Once the location mapping is set, the task is dispatched again.", text)
         if code == "order_failed":
-            return _("The dispatch system didn't accept this task. There may be no route between the stations, or no vehicle available.")
+            return _("The order failed. Check the vehicle, goods and route before dispatching again.")
         if code == "order_withdrawn":
-            return _("The dispatch system withdrew this task. Retry dispatches it again.")
-        if code == "order_lost":
-            return _("The dispatch system no longer has this task; it may have been cleaned up. Retry dispatches it again.")
+            return _("The order was withdrawn. Check the vehicle and the goods before dispatching again.")
         if code == "posting_failed":
             return _("Delivered, but stock wasn't updated. Retry only updates stock; no vehicle is sent again.")
         if code == "picking_not_ready":
@@ -634,6 +735,8 @@ class AgvTask(models.Model):
                 return _("No progress for %(minutes)s minutes (%(state)s). Retry keeps following the same order; no vehicle is sent twice.", minutes=minutes, state=label)
             return _("%s. Retry keeps following the same order; no vehicle is sent twice.", text)
         if code == "vehicle_unavailable":
+            if "→ 409" in text and not Connection(self.env).get_bool("odoo_agv.auto_dispatch", True):
+                return _("Auto-dispatch is paused. Retry once a vehicle is available.")
             if "→ 409" in text:
                 why = re.search(r"（(.+?)）|\((.+?)\)", text)
                 reason = next((g for g in why.groups() if g), "") if why else ""
@@ -650,7 +753,7 @@ class AgvTask(models.Model):
                     "Change the destination back in Inventory and retry, or cancel this task and handle the transfer by hand.",
                     old=old, new=new,
                 )
-            return _("%s. Retry withdraws the old dispatch order and dispatches on the new route.", text)
+            return _("%s. Check the goods. Retry requests withdrawal of any active order first.", text)
         if code == "overweight":
             return _(
                 "This task is heavier than the load limit (%s). Lower the quantity, split the transfer, or raise the limit in Settings.",
@@ -662,14 +765,16 @@ class AgvTask(models.Model):
 
     @api.model
     def dashboard_data(self):
+        self.check_access("read")
         today = fields.Date.context_today(self)
         today_label = format_date(today, "full", locale=user_locale(self.env))
         start = fields.Datetime.to_datetime(str(today))
         tz_start = fields.Datetime.context_timestamp(self, start)
         offset = tz_start.utcoffset()
         utc_start = start - offset if offset else start
-        today_domain = [("create_date", ">=", utc_start)]
-        params = self.env["ir.config_parameter"].sudo()
+        scope = [("company_id", "=", self.env.company.id)]
+        today_domain = scope + [("create_date", ">=", utc_start)]
+        params = Connection(self.env)
 
 
         connection = {
@@ -679,16 +784,16 @@ class AgvTask(models.Model):
             "error": params.get_str("odoo_agv.last_error"),
             "auto_dispatch": params.get_bool("odoo_agv.auto_dispatch", True),
         }
-        exceptions = self.search([("state", "=", "exception")], limit=3, order="state_since")
+        exceptions = self.search(scope + [("state", "=", "exception")], limit=3, order="state_since")
         return {
             "today": self.search_count(today_domain),
-            "active": self.search_count([("state", "in", RUNNING)]),
-            "posted": self.search_count([("state", "=", "posted"), ("state_since", ">=", utc_start)]),
-            "exception": self.search_count([("state", "=", "exception")]),
+            "active": self.search_count(scope + [("state", "in", RUNNING)]),
+            "posted": self.search_count(scope + [("state", "=", "posted"), ("state_since", ">=", utc_start)]),
+            "exception": self.search_count(scope + [("state", "=", "exception")]),
             "retryable": self.search_count(
-                [("state", "=", "exception"), ("open_exception_code_stored", "in", BULK_RETRY)]
+                scope + [("state", "=", "exception"), ("open_exception_code_stored", "in", BULK_RETRY)]
             ),
-            "waiting": self.search_count([("state", "=", "created")]),
+            "waiting": self.search_count(scope + [("state", "=", "created")]),
             "connected": connection["configured"],
             "connection": connection,
             "today_label": today_label,
@@ -706,7 +811,7 @@ class AgvTask(models.Model):
 
     def _recent_rows(self, limit):
         rows = []
-        for task in self.search([], limit=limit, order="state_since desc, id desc"):
+        for task in self.search([("company_id", "=", self.env.company.id)], limit=limit, order="state_since desc, id desc"):
             rows.append(
                 {
                     "id": task.id,
@@ -726,7 +831,15 @@ class AgvTask(models.Model):
     def _cron_tick(self):
         from ..services.engine import TaskEngine
 
-        return TaskEngine(self.env).tick()
+        for company in self.env["res.company"].sudo().search([]):
+            env = self.sudo().with_context(allowed_company_ids=[company.id]).env
+            if not Connection(env).get_str("odoo_agv.rcs_url"):
+                continue
+            try:
+                with env.cr.savepoint():
+                    TaskEngine(env).tick()
+            except Exception:
+                _logger.exception("odoo_agv: transport cycle failed for company %s", company.id)
 
     @api.model
     def _on_order_change(self, change):
@@ -780,7 +893,7 @@ class AgvTaskEvent(models.Model):
     reason_text = fields.Char("Reason text", compute="_compute_reason_text")
     occurred_at = fields.Datetime("Time", default=fields.Datetime.now, index=True)
 
-    ACTOR_LABELS = {"system": _lt("System"), "opentcs": _lt("Dispatch system"), "test": _lt("System"), "user": ""}
+    ACTOR_LABELS: ClassVar[dict] = {"system": _lt("System"), "opentcs": _lt("Dispatch system"), "test": _lt("System"), "user": ""}
 
     @api.depends("reason", "reason_args")
     @api.depends_context("lang")

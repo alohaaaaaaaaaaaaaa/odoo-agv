@@ -20,6 +20,7 @@
         <field name="arch" type="xml">
             <form string="Location mapping" class="agv-map-sheet">
                 <sheet>
+                    <field name="company_id" invisible="1"/>
                     <section class="agv-set-group">
                         <div class="agv-set-row">
                             <span class="agv-set-key">Warehouse location</span>
@@ -49,7 +50,7 @@
                                    options="{'station_field': 'rcs_location', 'prefer': 'Unload cargo'}"/>
                         </div>
                     </section>
-                    <p class="agv-set-foot">Stations and actions come from the fleet map; only actions this station supports are listed. After saving, tasks stuck on this location are dispatched again.</p>
+                    <p class="agv-set-foot">Stations and actions come from the fleet map. Saving retries waiting tasks when auto-dispatch is on.</p>
                 </sheet>
                 <footer>
                     <button string="Save" special="save" class="btn btn-primary"/>

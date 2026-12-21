@@ -91,9 +91,22 @@
                             <button name="action_fix_mapping" type="object" string="Fix location mapping"
                                     class="btn btn-primary"
                                     invisible="open_exception_code not in ('mapping_missing', 'operation_invalid')"/>
+                            <field name="can_redispatch" invisible="1"/>
+                            <field name="rcs_state" invisible="1"/>
+                            <button name="action_recover_missing" type="object" string="Recover original order"
+                                    groups="odoo_agv.group_agv_manager" class="btn btn-secondary"
+                                    invisible="open_exception_code != 'order_lost' or rcs_state not in ('SUBMITTING', 'RECONCILING')"
+                                    confirm="Confirm that the vehicle never started and the cargo is still at pick-up. Resubmit the same request only if RCS confirms it is missing?"/>
+                            <button name="action_close_review" type="object" string="Close after review"
+                                    groups="odoo_agv.group_agv_manager" class="btn btn-secondary"
+                                    invisible="open_exception_code not in ('delivery_review', 'order_conflict')"
+                                    confirm="Have you checked the vehicle and reconciled the goods separately? This closes the task without updating stock."/>
+                            <button name="action_redispatch" type="object" string="Dispatch again"
+                                    class="btn btn-primary" invisible="not can_redispatch"
+                                    confirm="Is the old vehicle released and the cargo ready at the pick-up location?"/>
                             <button name="action_retry" type="object" string="Retry"
                                     class="btn btn-primary"
-                                    invisible="open_exception_code in ('mapping_missing', 'operation_invalid')"/>
+                                    invisible="can_redispatch or open_exception_code in ('mapping_missing', 'operation_invalid', 'order_conflict')"/>
                             <button name="action_retry" type="object" string="Fixed, retry"
                                     class="btn btn-secondary"
                                     invisible="open_exception_code not in ('mapping_missing', 'operation_invalid')"/>
@@ -154,7 +167,7 @@
                         <button name="action_cancel" type="object" string="Cancel task"
                                 class="btn btn-link agv-danger-link"
                                 invisible="state in ('posted', 'cancelled', 'compensated')"
-                                confirm="The vehicle will stop and stock won't change. Cancel this task?"/>
+                                confirm="Request cancellation? Wait for confirmation in RCS before moving the goods."/>
                     </div>
                 </sheet>
             </form>

@@ -1,6 +1,8 @@
+from copy import deepcopy
 from datetime import timedelta
 from unittest.mock import patch
 
+from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from ..services import engine as engine_module
@@ -21,14 +23,22 @@ class FakeRcs:
 
     def create_order(self, name, destinations, idempotency_key=None):
         if self.create_error:
+            if isinstance(self.create_error, RcsError):
+                raise self.create_error
             raise RcsError(self.create_error)
-        self.orders[name] = {"state": "DISPATCHABLE", "destinations": destinations}
+        self.orders[name] = {"state": "DISPATCHABLE", "destinations": deepcopy(destinations)}
         return {"name": name, "state": "CREATED"}
 
     def order_detail(self, name):
         if name not in self.orders:
             raise RcsError(f"GET /api/orders/{name}/detail → 404：订单不存在")
-        return {"state": self.orders[name]["state"], "vehicle": self.orders[name].get("vehicle")}
+        order = self.orders[name]
+        return {
+            "name": name, "state": order["state"], "vehicle": order.get("vehicle"),
+            "kernel_state": order.get("kernel_state"),
+            "destinations": [{"location": d["locationName"], "operation": d["operation"]}
+                             for d in order["destinations"]],
+        }
 
     feed = None
 
@@ -47,7 +57,12 @@ class FakeRcs:
 
     def withdraw(self, name):
         self.withdrawn.append(name)
-        return {}
+        if self.orders[name]["state"] == "FINISHED":
+            raise RcsError("Already finished", "http_409", state="FINISHED")
+        if getattr(self, "pending", False):
+            return {"order": name, "state": "WITHDRAWING", "pending": True}
+        self.orders[name]["state"] = "WITHDRAWN"
+        return {"order": name, "state": "WITHDRAWN", "pending": False}
 
 
 @tagged("post_install", "-at_install")
@@ -68,6 +83,11 @@ class TestEngine(TransactionCase):
         patcher = patch.object(engine_module, "RcsClient", lambda env: self.fake)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # TransactionCase rolls back its cursor. Run the same sender against
+        # this transaction, except in tests explicitly exercising the boundary.
+        sender = patch.object(TaskEngine, "_after_commit", TaskEngine._send_prepared)
+        sender.start()
+        self.addCleanup(sender.stop)
 
     def _picking(self, qty=3):
         picking = self.env["stock.picking"].create(
@@ -330,7 +350,7 @@ class TestEngine(TransactionCase):
 
         def flaky(picking, *args, **kwargs):
             if picking.id == bad.id:
-                raise Exception("boom")
+                raise RuntimeError("boom")
             return original(picking, *args, **kwargs)
 
         with patch.object(type(good), "_post_agv_move", flaky):
@@ -420,11 +440,15 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.state, "posted")
         self.assertFalse(task.open_exception_id)
 
-    def test_picking_cancelled_cancels_the_task(self):
+    def test_picking_cancelled_after_delivery_needs_review(self):
         engine, picking, task = self._delivered()
         picking.action_cancel()
         engine.tick()
+        engine.tick()
+        self.assertEqual(task.open_exception_code, "delivery_review")
+        task.action_close_review()
         self.assertEqual(task.state, "cancelled")
+        self.assertFalse(picking.agv_task_id)
 
 
     def test_cancelled_before_dispatch_sends_no_vehicle(self):
@@ -498,6 +522,10 @@ class TestEngine(TransactionCase):
         self.assertEqual(task.open_exception_code, "picking_changed")
         self.assertIn("Dock 2", task.open_exception_detail)
         task.action_retry()
+        self.assertEqual(task.open_exception_code, "order_withdrawn")
+        self.assertEqual(len(self.fake.orders), 1)
+        self.assertTrue(task.can_redispatch)
+        task.action_redispatch()
         self.assertEqual(task.state, "dispatched")
         self.assertIn(first, self.fake.withdrawn)
         self.assertNotEqual(task.rcs_order, first)
@@ -542,12 +570,15 @@ class TestEngine(TransactionCase):
             self.fake.orders[task.rcs_order]["state"] = "LOST"
         engine.tick()
         self.assertEqual(set(tasks.mapped("open_exception_code")), {"order_lost"})
-        self.assertGreaterEqual(self.env["agv.task"].dashboard_data()["retryable"], 3)
+        self.assertFalse(set(tasks.mapped("open_exception_code")) & {"vehicle_unavailable", "timeout"})
         for task in tasks:
             del self.fake.orders[task.rcs_order]
-        result = self.env["agv.task"].retry_all_stuck()
-        self.assertEqual(set(tasks.mapped("state")), {"dispatched"})
-        self.assertIn("transport tasks are back on track", result["params"]["message"])
+        self.env["agv.task"].retry_all_stuck()
+        tasks.action_retry()
+        tasks[0].action_retry()
+        self.assertEqual(set(tasks.mapped("state")), {"exception"})
+        self.assertEqual(set(tasks.mapped("rcs_attempt")), {1})
+        self.assertFalse(self.fake.orders)
 
     def test_locked_task_is_skipped_not_doubled(self):
         self._map_both()
@@ -661,3 +692,148 @@ class TestEngine(TransactionCase):
         self.fake.orders[task.rcs_order]["state"] = "FINISHED"
         engine.tick()
         self.assertEqual(task.state, "posted")
+
+    def test_prepared_order_is_durable_before_post(self):
+        self._map_both()
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        with patch.object(TaskEngine, "_after_commit") as enqueue:
+            engine.scan()
+            task = self._task(picking)
+            engine.dispatch_one(task)
+            enqueue.assert_called_once_with(task, "create")
+            self.assertFalse(self.fake.orders)
+            self.assertEqual(task.rcs_order, task.task_id)
+            self.assertTrue(task._delivery_matches())
+        engine._send_prepared(task, "create")
+        engine._send_prepared(task, "create")
+        self.assertEqual(list(self.fake.orders), [task.task_id])
+
+    def test_lost_receipt_recovers_only_the_original(self):
+        self._map_both()
+        picking = self._picking()
+        original = self.fake.create_order
+
+        def lost_receipt(*args, **kwargs):
+            original(*args, **kwargs)
+            raise RcsError("gateway timeout", "http_502", state="RECONCILING", code="ORDER_RESULT_UNKNOWN")
+
+        self.fake.create_order = lost_receipt
+        engine = TaskEngine(self.env)
+        engine.scan()
+        task = self._task(picking)
+        engine.dispatch_one(task)
+        self.assertEqual(task.open_exception_code, "result_unknown")
+        self.fake.change(task.task_id, "FINISHED")
+        task.action_retry()
+        engine.tick()
+        self.assertEqual(task.state, "posted")
+        self.assertEqual(list(self.fake.orders), [task.task_id])
+
+    def test_pending_withdrawal_stays_open_until_withdrawn(self):
+        self._map_both()
+        self.fake.pending = True
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        task.action_cancel()
+        self.assertEqual(task.open_exception_code, "withdraw_pending")
+        self.assertFalse(task.cancelled_by_hand)
+        self.fake.change(task.rcs_order, "WITHDRAWING")
+        engine.tick()
+        self.assertEqual(task.state, "exception")
+        self.fake.change(task.rcs_order, "WITHDRAWN")
+        engine.tick()
+        self.assertEqual(task.state, "cancelled")
+        self.assertTrue(task.cancelled_by_hand)
+        engine.tick()
+        self.assertEqual(len(self.fake.orders), 1)
+
+    def test_delivery_during_withdrawal_needs_review(self):
+        self._map_both()
+        self.fake.pending = True
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        task.action_cancel()
+        self.fake.change(task.rcs_order, "FINISHED")
+        engine.handle_order(task.rcs_order)
+        self.assertEqual(task.open_exception_code, "delivery_review")
+        self.assertEqual(picking.state, "assigned")
+        with self.assertRaises(UserError):
+            task.action_retry()
+        self.assertEqual(len(self.fake.orders), 1)
+
+    def test_wrong_order_never_updates_stock_or_withdraws_other_vehicle(self):
+        engine, picking, task = self._delivered()
+        self.fake.orders[task.rcs_order]["destinations"][0]["locationName"] = "Other"
+        engine.tick()
+        self.assertEqual(task.open_exception_code, "order_conflict")
+        task.action_cancel()
+        self.assertFalse(self.fake.withdrawn)
+        self.assertEqual(picking.state, "assigned")
+
+    def test_conflicting_kernel_terminal_state_does_not_post(self):
+        engine, picking, task = self._delivered()
+        self.fake.orders[task.rcs_order]["kernel_state"] = "WITHDRAWN"
+        engine.tick()
+        self.assertEqual(task.open_exception_code, "result_unknown")
+        self.assertEqual(picking.state, "assigned")
+
+    def test_quiet_feed_does_not_hide_local_stop(self):
+        self.fake.feed = []
+        self._map_both()
+        picking = self._picking()
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        picking.agv_skip = True
+        engine.tick()
+        self.assertIn(task.rcs_order, self.fake.withdrawn)
+
+    def test_cursor_ahead_of_restored_rcs_forces_recheck(self):
+        self.fake.feed = []
+        engine, _picking, task = self._delivered()
+        engine.params.set_str("odoo_agv.changes_cursor", "1962")
+        engine.tick()
+        self.assertEqual(engine.params.get_str("odoo_agv.changes_cursor"), "0")
+        self.assertEqual(task.state, "posted")
+
+    def test_receipt_does_not_override_a_local_quantity_change(self):
+        engine, picking, task = self._delivered()
+        task.move_line_id.quantity = 2
+        engine.handle_order(task.rcs_order)
+        self.assertEqual(task.open_exception_code, "picking_changed")
+        self.assertEqual(picking.state, "assigned")
+        self.assertEqual(task.delivery_snapshot["contents"]["quantity"], 3)
+
+    def test_auto_dispatch_pause_includes_waiting_for_vehicle(self):
+        self._map_both()
+        picking = self._picking()
+        self.fake.create_error = RcsError("busy", code="NO_AVAILABLE_VEHICLE", retryable=True)
+        engine = TaskEngine(self.env)
+        engine.tick()
+        task = self._task(picking)
+        engine.params.set_bool("odoo_agv.auto_dispatch", False)
+        self.fake.create_error = None
+        task.last_polled_at = False
+        engine.tick()
+        self.assertFalse(self.fake.orders)
+        task.action_retry()
+        self.assertEqual(list(self.fake.orders), [task.task_id])
+
+    def test_manual_posting_syncs_without_timeout(self):
+        engine, picking, task = self._delivered()
+        engine.params.set_bool("odoo_agv.posting_enabled", False)
+        engine.tick()
+        self.assertEqual(task.state, "confirmed")
+        task.state_since -= timedelta(minutes=20)
+        engine.tick()
+        self.assertEqual(task.state, "confirmed")
+        picking.move_line_ids.picked = True
+        picking.with_context(skip_backorder=True).button_validate()
+        engine.tick()
+        self.assertEqual(task.state, "posted")
+        self.assertFalse(picking.agv_task_id)

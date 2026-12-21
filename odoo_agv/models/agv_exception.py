@@ -1,5 +1,4 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
 
 from .agv_task import day_label, selection_labels
 
@@ -7,9 +6,16 @@ REASON_CODES = [
     ("rcs_unavailable", "Can't reach the dispatch system"),
     ("mapping_missing", "Location not mapped yet"),
     ("operation_invalid", "Wrong load or unload action"),
-    ("order_failed", "Dispatch system didn't accept it"),
+    ("order_failed", "Dispatch failed"),
     ("order_withdrawn", "Dispatch system withdrew it"),
-    ("order_lost", "Dispatch system lost it"),
+    ("order_lost", "Order not found"),
+    ("result_unknown", "Waiting for order confirmation"),
+    ("withdraw_pending", "Withdrawal pending"),
+    ("delivery_review", "Check the delivery"),
+    ("route_unreachable", "No route between stations"),
+    ("order_conflict", "Order details do not match"),
+    ("dispatch_paused", "Auto-dispatch is paused"),
+    ("weight_unknown", "Product weight missing"),
     ("vehicle_unavailable", "No vehicle available"),
     ("overweight", "Load is too heavy"),
     ("posting_failed", "Stock wasn't updated"),
@@ -162,13 +168,9 @@ class AgvException(models.Model):
         return action
 
     def action_retry(self):
-        for record in self:
-            record.write({"claimed_by": self.env.uid, "state": "claimed"})
-            record.task_id._retry_one()
-            if record.task_id.state == "exception":
-                fresh = record.task_id.open_exception_id
-                raise UserError(self.env._("Still didn't work: %s", fresh.detail if fresh else self.env._("The dispatch system didn't accept this task.")))
+        self.check_access("read")
+        return self.filtered(lambda issue: issue.state != "resolved").mapped("task_id").action_retry()
 
     def action_cancel(self):
-        for record in self:
-            record.task_id.action_cancel()
+        self.check_access("read")
+        return self.filtered(lambda issue: issue.state != "resolved").mapped("task_id").action_cancel()
