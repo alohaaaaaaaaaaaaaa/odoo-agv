@@ -2,7 +2,11 @@ import os
 
 from odoo import fields
 
+if os.environ.get("AGV_MODE") != "demo" or env.cr.dbname != "agv_demo":
+    raise SystemExit("Refusing to seed a non-demo database")
 params = env["ir.config_parameter"].sudo()
+if params.get_str("odoo_agv.installation"):
+    raise SystemExit("Only a fresh demo database can be seeded")
 if env["stock.picking"].search_count([("origin", "=", "AGV-DEMO")]):
     raise SystemExit("AGV demo seed already exists in this database")
 
@@ -78,12 +82,15 @@ map_location(destination, "Storage 02")
 map_location(vendors, "Goods in north 01")
 map_location(customers, "Goods out 02")
 
-params.set_str("odoo_agv.rcs_url", os.environ.get("DEMO_RCS_URL", "http://host.docker.internal:8090"))
-params.set_str("odoo_agv.rcs_user", os.environ.get("DEMO_RCS_USER", "admin"))
-params.set_str("odoo_agv.rcs_password", os.environ.get("DEMO_RCS_PASSWORD", "admin123"))
+# Never guess that the RCS on the host controls a simulator.
+simulator = os.environ.get("DEMO_RCS_URL", "").strip()
+if simulator:
+    params.set_str("odoo_agv.rcs_url", simulator)
+    params.set_str("odoo_agv.rcs_user", os.environ.get("DEMO_RCS_USER", "admin"))
+    params.set_str("odoo_agv.rcs_password", os.environ.get("DEMO_RCS_PASSWORD", "admin123"))
 params.set_str("odoo_agv.site_code", os.environ.get("DEMO_RCS_SITE", "site-001"))
 params.set_str("odoo_agv.odoo_url", os.environ.get("DEMO_ODOO_URL", "http://host.docker.internal:8069"))
-params.set_bool("odoo_agv.auto_dispatch", True)
+params.set_bool("odoo_agv.auto_dispatch", bool(simulator))
 params.set_bool("odoo_agv.posting_enabled", True)
 
 def make_picking(ptype, src, dest, product, qty, origin, confirm):
@@ -130,7 +137,7 @@ line = exception_picking.move_line_ids[:1]
 if line:
     from odoo.addons.odoo_agv.services.engine import TaskEngine
     task = env["agv.task"]._create_from_picking(exception_picking, line)
-    TaskEngine(env).dispatch_one(task)
+    TaskEngine(env)._raise(task, "mapping_missing", unmapped.complete_name)
 
 history_picking = make_picking(
     picking_type_internal, stock, destination, products["DEMO-003"], 1,
@@ -139,11 +146,14 @@ history_picking = make_picking(
 history_line = history_picking.move_line_ids[:1]
 if history_line:
     history_task = env["agv.task"]._create_from_picking(history_picking, history_line)
-    history_picking._post_agv_move(
-        history_task.task_id,
-        [{"move_line_id": history_line.id, "quantity": history_line.quantity}],
-    )
+    history_task._capture_delivery()
+    history_line.picked = True
+    history_picking.with_context(skip_backorder=True).button_validate()
+    if history_picking.state != "done":
+        raise SystemExit("Could not validate the historical demo transfer")
+    history_picking.agv_task_id = history_task.task_id
     history_task.write({
+        "seq": 2,
         "state": "posted",
         "rcs_order": "demo-history-finished",
         "rcs_state": "FINISHED",
