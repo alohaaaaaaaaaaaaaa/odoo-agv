@@ -129,13 +129,6 @@ msgstr "%s。重试会继续跟踪，不会重复派车。"
 
 #. module: odoo_agv
 #. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid ""
-"%s. Retry withdraws the old dispatch order and dispatches on the new route."
-msgstr "%s。重试会撤回原来的调度订单，按新路线重新派车。"
-
-#. module: odoo_agv
-#. odoo-python
 #: code:addons/odoo_agv/services/engine.py:0
 msgid ""
 "%s; couldn't reach the dispatch system, check there that the vehicle has "
@@ -449,6 +442,7 @@ msgstr "自动派车"
 #. module: odoo_agv
 #. odoo-javascript
 #: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__dispatch_paused
 msgid "Auto-dispatch is paused"
 msgstr "自动派车已暂停"
 
@@ -539,6 +533,7 @@ msgstr "取消"
 
 #. module: odoo_agv
 #: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__manual
 msgid "Cancel task"
 msgstr "取消搬运"
 
@@ -776,13 +771,8 @@ msgstr "调度系统"
 
 #. module: odoo_agv
 #: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_failed
-msgid "Dispatch system didn't accept it"
-msgstr "调度系统没接单"
-
-#. module: odoo_agv
-#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
-msgid "Dispatch system lost it"
-msgstr "调度系统找不到这单"
+msgid "Dispatch failed"
+msgstr "派车失败"
 
 #. module: odoo_agv
 #. odoo-javascript
@@ -1712,20 +1702,6 @@ msgid ""
 msgstr "调度系统没有响应，请检查网络或调度系统是否在运行。"
 
 #. module: odoo_agv
-#. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid ""
-"The dispatch system no longer has this task; it may have been cleaned up. "
-"Retry dispatches it again."
-msgstr "调度系统里找不到这单了，可能被清理过。重试会重新派车。"
-
-#. module: odoo_agv
-#. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid "The dispatch system withdrew this task. Retry dispatches it again."
-msgstr "调度系统那边撤销了这单。重试会重新派车。"
-
-#. module: odoo_agv
 #. odoo-javascript
 #: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
 msgid "The fleet map has no station “%s”"
@@ -1802,11 +1778,6 @@ msgid "The vehicle"
 msgstr "车辆"
 
 #. module: odoo_agv
-#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
-msgid "The vehicle will stop and stock won't change. Cancel this task?"
-msgstr "取消后车辆会停下，库存不会变动。确定取消这单？"
-
-#. module: odoo_agv
 #: model:ir.model.constraint,message:odoo_agv.constraint_stock_picking_agv_task_uniq
 msgid "This AGV task has already been posted."
 msgstr "这张搬运单已经过账了。"
@@ -1820,6 +1791,7 @@ msgid ""
 msgstr "这个地址不是调度系统，请在设置里检查地址。"
 
 #. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_location_id_uniq
 #: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_odoo_location_uniq
 msgid "This location is already mapped. Each location maps to one station."
 msgstr "这个库位已经有对照了，一个库位只能对应一个站点。"
@@ -2306,3 +2278,383 @@ msgstr "计划时间"
 #: code:addons/odoo_agv/models/agv_task.py:0
 msgid "Product"
 msgstr "产品"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s. Check the goods. Retry requests withdrawal of any active order first."
+msgstr "%s。请先核对货物。若原单仍在执行，点重试会先申请撤单。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Auto-dispatch is off. Retry the tasks yourself after mapping."
+msgstr "自动派车已关闭。设置好库位对照后，请手动重试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Auto-dispatch is paused. Retry once a vehicle is available."
+msgstr "自动派车已暂停。等有车可用后，请手动重试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/delivery.py:0
+msgid "Check the delivered goods for %s. The stock line changed or has no dispatch record."
+msgstr "请核对 %s 的交付情况。库存明细已变更，或缺少派车时的记录。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the goods and validate the transfer in Inventory first."
+msgstr "请先核对货物，并在库存中验证调拨单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the route between the two mapped stations in RCS."
+msgstr "请在调度系统检查两个站点之间的路线。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "Check the site code against the connected RCS site."
+msgstr "请核对站点代码是否与连接的 RCS 现场一致。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the station and its supported actions in the location mapping."
+msgstr "请在库位对照中检查站点和它支持的动作。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "Connect to an RCS site, not the center."
+msgstr "请填写 RCS 现场服务地址，中心服务无法派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivered. Validate the transfer in Inventory."
+msgstr "货物已送达，请在库存中验证调拨单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivery reviewed. Inventory handled separately."
+msgstr "已核对交付情况，库存单独处理。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Dispatch permissions could not be verified."
+msgstr "暂时无法核实派车权限。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Each location shows its fleet station. Actions other than loading and unloading appear below the location."
+msgstr "每个库位都显示对应的车队站点。装货、卸货以外的动作会显示在库位下方。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Enter a valid maximum load in kilograms."
+msgstr "请输入有效的载重上限，单位为千克。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Enter an HTTP or HTTPS address without credentials, query or fragment."
+msgstr "请输入 HTTP 或 HTTPS 地址，不要包含账号、密码、查询参数或锚点。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Finish or cancel outstanding dispatch orders before changing the dispatch system or site."
+msgstr "请先完成或撤销未结订单，再更换调度系统或站点。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Goods checked. Previous order was %s."
+msgstr "已核对货物，原订单为 %s。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Goods verified. Resubmitting the original request."
+msgstr "已核对货物，正在按原单号重新提交。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Map “%s” to a fleet station and retry manually."
+msgstr "请为“%s”设置对应的车队站点，再手动重试。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "Only the dispatch system can set the stock posting reference."
+msgstr "只有调度系统可以设置库存过账编号。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Only transport managers can recover a missing order."
+msgstr "只有搬运管理员可以恢复未找到的订单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Previous dispatch result unknown. Check the original order."
+msgstr "上次派车结果未确认，请核对原订单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "RCS has not confirmed that the original order is missing."
+msgstr "调度系统尚未确认原订单不存在。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Reconcile the cancelled or excluded transfer in Inventory first."
+msgstr "请先在库存中核对已取消或已停用搬运的调拨单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Set a positive product weight to check the load limit."
+msgstr "已设置载重上限，请填写大于零的商品重量。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Station “%(station)s” doesn't support “%(operation)s”. Check the location mapping."
+msgstr "站点“%(station)s”不支持“%(operation)s”，请检查库位对照。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Switch to the company that owns this transfer."
+msgstr "请切换到这张调拨单所属的公司。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "The account needs map, vehicle and order access, including dispatch and withdrawal."
+msgstr "请给对接账号开通地图、车辆、内核和订单的读取权限，以及派车和撤单权限。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "The dispatch address or account changed. Reload settings and enter the password again."
+msgstr "调度系统地址或账号已变更，请刷新设置并重新输入密码。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system withdrew this order."
+msgstr "调度系统已撤销这张订单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order ended before cancellation was confirmed. Check the goods and reconcile the transfer in Inventory."
+msgstr "撤单确认前，订单已结束。请核对货物并在库存中处理调拨单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order failed. Check the vehicle, goods and route before dispatching again."
+msgstr "订单失败。请先核对车辆、货物和路线，再重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order or site does not match the saved request. Check both systems before handling the goods."
+msgstr "订单或站点与派车记录不符。请先核对两个系统的记录，再处理货物。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order was withdrawn. Check the vehicle and the goods before dispatching again."
+msgstr "订单已撤销。请核对车辆和货物，再决定是否重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The original request cannot be verified. Check the order in RCS."
+msgstr "无法核实原派车请求，请到调度系统核对订单。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The outcome is unknown. Retry only checks the original order. Verify the vehicle and goods in RCS."
+msgstr "派车结果尚未确认。点重试只会查原单，请在调度系统核实车辆和货物。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line changed before dispatch."
+msgstr "派车前库存明细已变更。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line changed during transport."
+msgstr "运输途中库存明细已变更。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "Verify delivery for every stock line before updating inventory."
+msgstr "请确认每一行货物都已按派车记录送达，再更新库存。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Verify the original order and the goods before dispatching again."
+msgstr "请先核对原订单和货物，再重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting for the dispatch receipt."
+msgstr "正在等待派车回执。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting for withdrawal confirmation. Check the vehicle in RCS. No replacement will be sent."
+msgstr "正在等待撤单确认，请在调度系统核对车辆。确认前不会重新派车。"
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "You cannot manage transport tasks."
+msgstr "你没有处理搬运任务的权限。"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
+msgid "Order not found"
+msgstr "查不到原订单"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__result_unknown
+msgid "Waiting for order confirmation"
+msgstr "派车结果待确认"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__withdraw_pending
+msgid "Withdrawal pending"
+msgstr "等待撤单确认"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__delivery_review
+msgid "Check the delivery"
+msgstr "需要核对交付"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__route_unreachable
+msgid "No route between stations"
+msgstr "站点之间没有可用路线"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_conflict
+msgid "Order details do not match"
+msgstr "订单信息不符"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__weight_unknown
+msgid "Product weight missing"
+msgstr "未填写商品重量"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__delivery_snapshot
+msgid "Dispatched stock line"
+msgstr "派车时的库存明细"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__dispatch_payload
+msgid "Dispatch request"
+msgstr "派车请求"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__withdraw_intent
+msgid "Withdrawal reason"
+msgstr "撤单原因"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__system
+msgid "Transfer stopped"
+msgstr "调拨已停止"
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__reroute
+msgid "Change route"
+msgstr "更改路线"
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__company_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__company_id
+msgid "Company"
+msgstr "公司"
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_task_identity_uniq
+msgid "This task ID is already in use."
+msgstr "该任务编号已被使用。"
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_task_order_uniq
+msgid "This dispatch order is already linked to a task."
+msgstr "该调度订单已关联其他任务。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Close after review"
+msgstr "核对后关闭"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Have you checked the vehicle and reconciled the goods separately? This closes the task without updating stock."
+msgstr "已核对车辆并单独处理货物？关闭此任务不会更新库存。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Dispatch again"
+msgstr "重新派车"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Is the old vehicle released and the cargo ready at the pick-up location?"
+msgstr "原车已释放，货物仍在取货点等待搬运吗？"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Recover original order"
+msgstr "恢复原单"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Confirm that the vehicle never started and the cargo is still at pick-up. Resubmit the same request only if RCS confirms it is missing?"
+msgstr "请确认车辆从未出发，货物仍在取货点。仅在调度系统确认原单不存在时，按原单号重新提交吗？"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Request cancellation? Wait for confirmation in RCS before moving the goods."
+msgstr "申请撤单吗？请等调度系统确认撤单后再移动货物。"
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Stations and actions come from the fleet map. Saving retries waiting tasks when auto-dispatch is on."
+msgstr "站点和动作来自车队地图。开启自动派车时，保存后会重试等待中的任务。"
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Arrive only does not confirm cargo handling. Check this choice before enabling automatic stock updates."
+msgstr "“只到达”不确认货物装卸。开启自动过账前，请核实现场的交付方式。"

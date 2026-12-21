@@ -128,13 +128,6 @@ msgstr ""
 
 #. module: odoo_agv
 #. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid ""
-"%s. Retry withdraws the old dispatch order and dispatches on the new route."
-msgstr ""
-
-#. module: odoo_agv
-#. odoo-python
 #: code:addons/odoo_agv/services/engine.py:0
 msgid ""
 "%s; couldn't reach the dispatch system, check there that the vehicle has "
@@ -446,6 +439,7 @@ msgstr ""
 #. module: odoo_agv
 #. odoo-javascript
 #: code:addons/odoo_agv/static/src/dashboard/dashboard.js:0
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__dispatch_paused
 msgid "Auto-dispatch is paused"
 msgstr ""
 
@@ -536,6 +530,7 @@ msgstr ""
 
 #. module: odoo_agv
 #: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__manual
 msgid "Cancel task"
 msgstr ""
 
@@ -771,12 +766,7 @@ msgstr ""
 
 #. module: odoo_agv
 #: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_failed
-msgid "Dispatch system didn't accept it"
-msgstr ""
-
-#. module: odoo_agv
-#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
-msgid "Dispatch system lost it"
+msgid "Dispatch failed"
 msgstr ""
 
 #. module: odoo_agv
@@ -1707,20 +1697,6 @@ msgid ""
 msgstr ""
 
 #. module: odoo_agv
-#. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid ""
-"The dispatch system no longer has this task; it may have been cleaned up. "
-"Retry dispatches it again."
-msgstr ""
-
-#. module: odoo_agv
-#. odoo-python
-#: code:addons/odoo_agv/models/agv_task.py:0
-msgid "The dispatch system withdrew this task. Retry dispatches it again."
-msgstr ""
-
-#. module: odoo_agv
 #. odoo-javascript
 #: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
 msgid "The fleet map has no station “%s”"
@@ -1797,11 +1773,6 @@ msgid "The vehicle"
 msgstr ""
 
 #. module: odoo_agv
-#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
-msgid "The vehicle will stop and stock won't change. Cancel this task?"
-msgstr ""
-
-#. module: odoo_agv
 #: model:ir.model.constraint,message:odoo_agv.constraint_stock_picking_agv_task_uniq
 msgid "This AGV task has already been posted."
 msgstr ""
@@ -1815,6 +1786,7 @@ msgid ""
 msgstr ""
 
 #. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_location_id_uniq
 #: model:ir.model.constraint,message:odoo_agv.constraint_agv_location_map_odoo_location_uniq
 msgid "This location is already mapped. Each location maps to one station."
 msgstr ""
@@ -2300,4 +2272,384 @@ msgstr ""
 #. odoo-python
 #: code:addons/odoo_agv/models/agv_task.py:0
 msgid "Product"
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "%s. Check the goods. Retry requests withdrawal of any active order first."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Auto-dispatch is off. Retry the tasks yourself after mapping."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Auto-dispatch is paused. Retry once a vehicle is available."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/delivery.py:0
+msgid "Check the delivered goods for %s. The stock line changed or has no dispatch record."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the goods and validate the transfer in Inventory first."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the route between the two mapped stations in RCS."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "Check the site code against the connected RCS site."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Check the station and its supported actions in the location mapping."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "Connect to an RCS site, not the center."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivered. Validate the transfer in Inventory."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Delivery reviewed. Inventory handled separately."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Dispatch permissions could not be verified."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/lists/lists.js:0
+msgid "Each location shows its fleet station. Actions other than loading and unloading appear below the location."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Enter a valid maximum load in kilograms."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Enter an HTTP or HTTPS address without credentials, query or fragment."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "Finish or cancel outstanding dispatch orders before changing the dispatch system or site."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Goods checked. Previous order was %s."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Goods verified. Resubmitting the original request."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Map “%s” to a fleet station and retry manually."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "Only the dispatch system can set the stock posting reference."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Only transport managers can recover a missing order."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Previous dispatch result unknown. Check the original order."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "RCS has not confirmed that the original order is missing."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Reconcile the cancelled or excluded transfer in Inventory first."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Set a positive product weight to check the load limit."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Station “%(station)s” doesn't support “%(operation)s”. Check the location mapping."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Switch to the company that owns this transfer."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/rcs_client.py:0
+msgid "The account needs map, vehicle and order access, including dispatch and withdrawal."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_settings.py:0
+msgid "The dispatch address or account changed. Reload settings and enter the password again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The dispatch system withdrew this order."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order ended before cancellation was confirmed. Check the goods and reconcile the transfer in Inventory."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order failed. Check the vehicle, goods and route before dispatching again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order or site does not match the saved request. Check both systems before handling the goods."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The order was withdrawn. Check the vehicle and the goods before dispatching again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The original request cannot be verified. Check the order in RCS."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "The outcome is unknown. Retry only checks the original order. Verify the vehicle and goods in RCS."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line changed before dispatch."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/services/engine.py:0
+msgid "The stock line changed during transport."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/stock_picking.py:0
+msgid "Verify delivery for every stock line before updating inventory."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Verify the original order and the goods before dispatching again."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting for the dispatch receipt."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "Waiting for withdrawal confirmation. Check the vehicle in RCS. No replacement will be sent."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-python
+#: code:addons/odoo_agv/models/agv_task.py:0
+msgid "You cannot manage transport tasks."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_lost
+msgid "Order not found"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__result_unknown
+msgid "Waiting for order confirmation"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__withdraw_pending
+msgid "Withdrawal pending"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__delivery_review
+msgid "Check the delivery"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__route_unreachable
+msgid "No route between stations"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__order_conflict
+msgid "Order details do not match"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_exception__reason_code__weight_unknown
+msgid "Product weight missing"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__delivery_snapshot
+msgid "Dispatched stock line"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__dispatch_payload
+msgid "Dispatch request"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__withdraw_intent
+msgid "Withdrawal reason"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__system
+msgid "Transfer stopped"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields.selection,name:odoo_agv.selection__agv_task__withdraw_intent__reroute
+msgid "Change route"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_location_map__company_id
+#: model:ir.model.fields,field_description:odoo_agv.field_agv_task__company_id
+msgid "Company"
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_task_identity_uniq
+msgid "This task ID is already in use."
+msgstr ""
+
+#. module: odoo_agv
+#: model:ir.model.constraint,message:odoo_agv.constraint_agv_task_order_uniq
+msgid "This dispatch order is already linked to a task."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Close after review"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Have you checked the vehicle and reconciled the goods separately? This closes the task without updating stock."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Dispatch again"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Is the old vehicle released and the cargo ready at the pick-up location?"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Recover original order"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Confirm that the vehicle never started and the cargo is still at pick-up. Resubmit the same request only if RCS confirms it is missing?"
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_task_form
+msgid "Request cancellation? Wait for confirmation in RCS before moving the goods."
+msgstr ""
+
+#. module: odoo_agv
+#: model_terms:ir.ui.view,arch_db:odoo_agv.view_agv_location_map_form
+msgid "Stations and actions come from the fleet map. Saving retries waiting tasks when auto-dispatch is on."
+msgstr ""
+
+#. module: odoo_agv
+#. odoo-javascript
+#: code:addons/odoo_agv/static/src/map/rcs_fields.js:0
+msgid "Arrive only does not confirm cargo handling. Check this choice before enabling automatic stock updates."
 msgstr ""

@@ -3,8 +3,6 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
-const SAVE_DELAY_MS = 700;
-
 export class AgvSettings extends Component {
     static template = xml`
         <div class="agv-settings"><div class="agv-set-inner">
@@ -19,8 +17,8 @@ export class AgvSettings extends Component {
                         <b t-out="this.state.checking ? this.text.checking : this.state.status.text"/>
                         <span t-if="this.state.status.detail and !this.state.checking" t-out="this.state.status.detail"/>
                     </span>
-                    <button type="button" class="agv-link" t-att-disabled="this.state.checking or !this.state.values.rcs_url"
-                            t-on-click="() => this.check()" t-out="this.text.recheck"/>
+                    <button type="button" class="agv-link" t-att-disabled="this.state.checking or !this.canCheck"
+                            t-on-click="() => this.flush(true)" t-out="this.text.recheck"/>
                 </section>
 
                 <h2 class="agv-set-label" t-out="this.text.dispatchSystem"/>
@@ -86,7 +84,7 @@ export class AgvSettings extends Component {
                     <label class="agv-set-row">
                         <span t-out="this.text.odooAddress"/>
                         <input type="url" autocomplete="off" spellcheck="false"
-                               t-att-placeholder="this.state.values.webhook.url.replace('/odoo_agv/rcs/webhook', '')"
+                               t-att-placeholder="this.state.values.webhook.url.split('/odoo_agv/rcs/webhook')[0]"
                                t-att-value="this.state.values.odoo_url"
                                t-on-input="(ev) => this.edit('odoo_url', ev.target.value)"
                                t-on-change="() => this.flush()"/>
@@ -188,22 +186,42 @@ export class AgvSettings extends Component {
     }
 
     apply(data) {
+        this.lastSaved = data;
         const { status, ...values } = data;
+        for (const key of Object.keys(this.pending)) {
+            if (key in values) {
+                values[key] = this.pending[key];
+            }
+        }
+        if ("rcs_url" in this.pending || "rcs_user" in this.pending) {
+            values.has_password = false;
+        }
         this.state.values = values;
         this.state.status = status;
         this.state.ready = true;
     }
 
+    get canCheck() {
+        const { rcs_url, rcs_user, has_password } = this.state.values;
+        return Boolean(rcs_url && rcs_user && (has_password || this.state.password));
+    }
+
     edit(key, value) {
+        if (key === "rcs_url" || key === "rcs_user") {
+            this.state.password = "";
+            this.state.values.has_password = false;
+            delete this.pending.password;
+            delete this.pending.password_target;
+        }
         this.state.values[key] = value;
         this.pending[key] = value;
-        this.schedule();
     }
 
     editPassword(value) {
+        const { rcs_url, rcs_user } = this.state.values;
         this.state.password = value;
         this.pending.password = value;
-        this.schedule();
+        this.pending.password_target = { rcs_url, rcs_user };
     }
 
     toggle(key, value) {
@@ -212,49 +230,59 @@ export class AgvSettings extends Component {
         this.flush();
     }
 
-    schedule() {
-        clearTimeout(this.timer);
-        this.timer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
-    }
-
-    async flush() {
-        clearTimeout(this.timer);
-        if (!Object.keys(this.pending).length) {
-            return;
+    async flush(check = false) {
+        // Save complete inputs on change, never a partially typed password.
+        // Keep the server's result in order even when changing fields quickly.
+        while (this.saving) {
+            await this.saving;
         }
-        const changes = this.pending;
-        this.pending = {};
-        const connection = ["rcs_url", "rcs_user", "password", "site_code"].some((k) => k in changes);
-        const data = await this.orm.call("agv.settings", "save", [changes]);
-        if ("password" in changes) {
-            this.state.password = "";
+        if (Object.keys(this.pending).length) {
+            this.saving = this.savePending();
+            try {
+                check = (await this.saving) || check;
+            } finally {
+                this.saving = null;
+            }
         }
-
-        const typing = Object.keys(this.pending);
-        const { status, ...values } = data;
-        for (const key of typing) {
-            values[key] = this.state.values[key];
-        }
-        this.state.values = values;
-        this.state.status = status;
-        this.state.saved = true;
-        clearTimeout(this.savedTimer);
-        this.savedTimer = setTimeout(() => (this.state.saved = false), 1500);
-        if (connection && values.rcs_url && values.rcs_user && values.has_password) {
+        if (check && this.canCheck && !this.state.checking && !Object.keys(this.pending).length) {
             await this.check();
         }
     }
 
+    async savePending() {
+        const changes = this.pending;
+        this.pending = {};
+        try {
+            this.apply(await this.orm.call("agv.settings", "save", [changes]));
+        } catch (error) {
+            this.apply(this.lastSaved);
+            throw error;
+        } finally {
+            if ("password" in changes && !("password" in this.pending)) {
+                this.state.password = "";
+            }
+        }
+        this.state.saved = true;
+        clearTimeout(this.savedTimer);
+        this.savedTimer = setTimeout(() => (this.state.saved = false), 1500);
+        return ["rcs_url", "rcs_user", "password", "site_code"].some((k) => k in changes);
+    }
+
     async check() {
         this.state.checking = true;
+        const saved = this.lastSaved;
         try {
-            this.apply(await this.orm.call("agv.settings", "test", []));
+            const data = await this.orm.call("agv.settings", "test", []);
+            if (saved === this.lastSaved) {
+                this.apply(data);
+            }
         } finally {
             this.state.checking = false;
         }
     }
 
     async copyWebhook() {
+        await this.flush();
         const line = this.state.values.webhook.line;
         try {
             await navigator.clipboard.writeText(line);
@@ -266,6 +294,7 @@ export class AgvSettings extends Component {
     }
 
     async newSecret() {
+        await this.flush();
         this.apply(await this.orm.call("agv.settings", "new_webhook_secret", []));
     }
 

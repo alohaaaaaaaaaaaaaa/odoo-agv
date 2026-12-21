@@ -14,7 +14,7 @@ export class AgvMapPage extends Component {
                 <t t-if="this.state.waiting.length">
                     <h2 class="agv-set-label" t-out="this.text.waiting"/>
                     <section class="agv-set-group">
-                        <button type="button" class="agv-set-row is-link is-two" t-foreach="this.state.waiting" t-as="w" t-key="w.location"
+                        <button type="button" class="agv-set-row is-link is-two" t-foreach="this.state.waiting" t-as="w" t-key="w.location_id || w.location"
                                 t-on-click="() => this.create(w)">
                             <span class="agv-row-dot is-bad"/>
                             <span class="agv-two">
@@ -25,7 +25,7 @@ export class AgvMapPage extends Component {
                             <i class="oi" data-icon="chevron_right"/>
                         </button>
                     </section>
-                    <p class="agv-set-foot" t-out="this.text.waitingHint"/>
+                    <p class="agv-set-foot" t-out="this.state.autoDispatch ? this.text.waitingHint : this.text.manualHint"/>
                 </t>
 
                 <t t-if="this.state.rows.length">
@@ -63,10 +63,11 @@ export class AgvMapPage extends Component {
         waiting: _t("Waiting for a mapping"),
         map: _t("Map"),
         waitingHint: _t("Once mapped, these transport tasks are dispatched again on their own."),
+        manualHint: _t("Auto-dispatch is off. Retry the tasks yourself after mapping."),
         mapped: _t("Mapped"),
         topLevel: _t("Top-level location"),
         add: _t("Add location"),
-        mappedHint: _t("On the right is the station the vehicle goes to. Vehicles load and unload there by default; any other action is shown."),
+        mappedHint: _t("Each location shows its fleet station. Actions other than loading and unloading appear below the location."),
         empty: _t("No location mappings yet"),
         emptyHint: _t("Tell the vehicles which fleet station each warehouse location is."),
     };
@@ -86,6 +87,7 @@ export class AgvMapPage extends Component {
         const data = await this.orm.call("agv.location.map", "page_data", []);
         this.state.rows = data.rows;
         this.state.waiting = data.waiting;
+        this.state.autoDispatch = data.auto_dispatch;
         this.state.ready = true;
     }
 

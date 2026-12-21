@@ -5,15 +5,16 @@ import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
-let mapPromise = null;
-function loadMap(orm) {
-    if (!mapPromise) {
-        mapPromise = orm.call("agv.location.map", "rcs_locations", []).catch((error) => {
-            mapPromise = null;
-            return { ok: false, error: String(error), locations: [] };
-        });
+// Share a pending read across the fields on one form only. A new form
+// must see a freshly published map and the current company's connector.
+const pendingMaps = new WeakMap();
+function loadMap(orm, record) {
+    if (!pendingMaps.has(record)) {
+        pendingMaps.set(record, orm.call("agv.location.map", "rcs_locations", [])
+            .catch((error) => ({ ok: false, error: String(error), locations: [] }))
+            .finally(() => pendingMaps.delete(record)));
     }
-    return mapPromise;
+    return pendingMaps.get(record);
 }
 
 const fieldTemplate = xml`
@@ -47,7 +48,7 @@ class RcsBase extends Component {
         this.orm = useService("orm");
         this.state = proxy({ ok: false, loaded: false, locations: [] });
         onWillStart(async () => {
-            const data = await loadMap(this.orm);
+            const data = await loadMap(this.orm, this.props.record);
             this.state.ok = data.ok;
             this.state.locations = data.locations || [];
             this.state.loaded = true;
@@ -129,6 +130,10 @@ export class RcsOperationField extends RcsBase {
     get warning() {
         if (this.station && this.value && !this.operations.some((o) => o.value === this.value)) {
             return _t("This station doesn't support “%s”", this.value);
+        }
+        if (this.station && this.value === "NOP" && this.props.prefer
+                && this.operations.some((op) => op.value === this.props.prefer)) {
+            return _t("Arrive only does not confirm cargo handling. Check this choice before enabling automatic stock updates.");
         }
         return "";
     }
