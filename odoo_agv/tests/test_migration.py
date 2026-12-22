@@ -161,9 +161,16 @@ class TestMigration(TransactionCase):
         cr = self.cursor
         cr.execute("UPDATE ir_config_parameter SET value = 'https://user:secret@example' WHERE key = 'odoo_agv.rcs_url'")
         cr.execute("INSERT INTO agv_task (task_id, rcs_attempt) VALUES ('recovered', 1)")
-        with self.assertRaisesRegex(RuntimeError, "original site.*recovered") as error:
+        # Odoo's assertRaises wraps the call in a savepoint and rolls it back on
+        # the expected exception, which would also undo the column the migration
+        # added. Catch the error directly so we can inspect the failed upgrade.
+        try:
             MIGRATE(cr, "20.0.5.0.0")
-        self.assertNotIn("secret", str(error.exception))
+        except RuntimeError as error:
+            self.assertRegex(str(error), "original site.*recovered")
+            self.assertNotIn("secret", str(error))
+        else:
+            self.fail("migration of an invalid original RCS address must be blocked")
         cr.execute("SELECT dispatch_payload FROM agv_task")
         self.assertEqual(cr.fetchone(), (None,))
 
