@@ -5,9 +5,9 @@ from odoo import fields
 
 from .connection import Connection
 from .protocol import REQUIRED_PERMISSIONS, RcsError
+from .session import SessionStore, access_token
 
-TOKEN = "odoo_agv.token"
-TOKEN_EXPIRES = "odoo_agv.token_expires"
+USER_AGENT = "odoo-agv"
 LAST_OK = "odoo_agv.last_ok_at"
 LAST_ERROR = "odoo_agv.last_error"
 
@@ -16,12 +16,12 @@ class RcsClient:
     def __init__(self, env):
         self.env = env
         self.params = Connection(env)
-        self.base = (self.params.get_str("odoo_agv.rcs_url") or "").rstrip("/")
-        self.username = self.params.get_str("odoo_agv.rcs_user") or ""
-        self.password = self.params.get_str("odoo_agv.rcs_password") or ""
-        self.site_code = self.params.get_str("odoo_agv.site_code") or None
+        self.session = SessionStore(env.registry, self.params)
+        self.base = self.session.setting("rcs_url").rstrip("/")
+        self.username = self.session.setting("rcs_user")
+        self.password = self.session.setting("rcs_password")
+        self.site_code = self.session.setting("site_code") or None
         self.down = None
-
 
     def _healthy(self):
         if self.params.get_str(LAST_ERROR):
@@ -33,57 +33,61 @@ class RcsClient:
             self.params.set_str(LAST_ERROR, message[:300])
         raise RcsError(message, kind)
 
+    def _exchange(self, refresh):
+        endpoint = "refresh" if refresh else "login"
+        payload = {"refresh_token": refresh} if refresh else {"username": self.username, "password": self.password}
+        try:
+            response = requests.post(
+                f"{self.base}/api/auth/{endpoint}", json=payload,
+                headers={"User-Agent": USER_AGENT}, timeout=10, allow_redirects=False,
+            )
+        except requests.RequestException as exc:
+            raise RcsError(f"Can't connect to RCS-Web: {type(exc).__name__}", "login") from None
+        if refresh and response.status_code == 401:
+            return self._exchange(None)
+        if response.status_code != 200:
+            raise RcsError(f"RCS-Web {endpoint} failed: {response.status_code}", "login")
+        try:
+            data = response.json()
+            if not isinstance(data, dict):
+                raise TypeError
+            token = data.get("access_token")
+            next_refresh = data.get("refresh_token") or ""
+            expires = int(data.get("expires_in", 900))
+            expires_at = time.time() + max(1, expires - 60)
+            if not isinstance(token, str) or not token.strip() or expires <= 0:
+                raise ValueError
+            if not isinstance(next_refresh, str) or (refresh and next_refresh == refresh):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            raise RcsError(f"Invalid RCS-Web {endpoint} response", "login") from None
+        return {
+            "access_token": token,
+            "refresh_token": next_refresh,
+            "expires_at": expires_at,
+        }
 
-    def _login(self):
+    def _token(self, rejected=None):
         if not self.base:
             self._broken("No RCS-Web address configured", "not_configured")
         if self.down:
-            raise RcsError(self.down, "unreachable")
+            raise RcsError(self.down, "login")
         try:
-            response = requests.post(
-                f"{self.base}/api/auth/login",
-                json={"username": self.username, "password": self.password},
-                timeout=10, allow_redirects=False,
-            )
-        except requests.RequestException as exc:
-            self.down = f"Can't connect to RCS-Web: {type(exc).__name__}"
+            return access_token(self.session, self._exchange, rejected)
+        except RcsError as exc:
+            self.down = str(exc)
             self._broken(self.down, "login")
-        if response.status_code != 200:
-            self._broken(f"RCS-Web login failed: {response.status_code}", "login")
-        try:
-            data = response.json()
-        except ValueError:
-            self._broken("This address is not RCS-Web: the login endpoint did not return API data", "not_rcs")
-        if not isinstance(data, dict) or not data.get("access_token"):
-            self._broken("No access token returned by RCS-Web", "login")
-        token = data["access_token"]
-        try:
-            expires = int(data.get("expires_in") or 900)
-        except (TypeError, ValueError):
-            self._broken("Invalid token lifetime returned by RCS-Web", "login")
-        self.params.set_str(TOKEN, token)
-        self.params.set_str(TOKEN_EXPIRES, str(time.time() + max(1, expires - 60)))
-        return token
-
-    def _token(self):
-        token = self.params.get_str(TOKEN)
-        try:
-            expires = float(self.params.get_str(TOKEN_EXPIRES) or 0)
-        except (TypeError, ValueError):
-            expires = 0
-        if token and time.time() < expires:
-            return token
-        return self._login()
 
     def _call(self, method, path, **kwargs):
         if self.down:
             raise RcsError(self.down, "unreachable")
         url = f"{self.base}{path}"
-        headers = {"Authorization": f"Bearer {self._token()}"}
+        token = self._token()
+        headers = {"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
         try:
             response = requests.request(method, url, headers=headers, timeout=20, allow_redirects=False, **kwargs)
             if response.status_code == 401:
-                headers = {"Authorization": f"Bearer {self._login()}"}
+                headers = {**headers, "Authorization": f"Bearer {self._token(rejected=token)}"}
                 response = requests.request(method, url, headers=headers, timeout=20, allow_redirects=False, **kwargs)
         except requests.RequestException as exc:
             self.down = f"Can't connect to RCS-Web: {type(exc).__name__}"
@@ -107,7 +111,6 @@ class RcsClient:
         except ValueError:
             raise RcsError(f"{what} did not return API data. Check that the address points to RCS-Web itself.", "not_rcs") from None
 
-
     def ping(self):
         if not self.base:
             self._broken("No RCS-Web address configured", "not_configured")
@@ -118,7 +121,6 @@ class RcsClient:
             self._broken(f"Can't connect to RCS-Web: {type(exc).__name__}")
         if response.status_code != 200 or not isinstance(status, dict) or status.get("mode") != "site":
             self._broken(self.env._("Connect to an RCS site, not the center."), "site")
-        self._login()
         try:
             sites = self._call("GET", "/api/sites")
             if not isinstance(sites, list) or not sites or (

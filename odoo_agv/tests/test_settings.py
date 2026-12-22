@@ -100,6 +100,29 @@ class TestSettings(TransactionCase):
         self.assertFalse(self.params.get_str("odoo_agv.token"))
         self.assertNotEqual(data["status"]["tone"], "ok")
 
+    def test_settings_only_clear_the_changed_company_session(self):
+        from ..services.connection import Connection
+        from ..services.session import SESSION
+
+        company = self.env["res.company"].create({"name": "Independent auth"})
+        other = self.Settings.sudo().with_company(company)
+        other_key = Connection(other.env).key(SESSION)
+        self.params.set_str(other_key, "other")
+        for change in ({"site_code": "A"}, {"rcs_user": "service"}, {"password": "new"},
+                       {"rcs_url": "https://new.example.com"}):
+            self.env.cr.execute(
+                "INSERT INTO ir_config_parameter (key, value) VALUES (%s, 'current') "
+                "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", (SESSION,),
+            )
+            self.Settings.save({"odoo_url": "https://erp.example.com"})
+            self.env.cr.execute("SELECT value FROM ir_config_parameter WHERE key = %s", (SESSION,))
+            self.assertEqual(self.env.cr.fetchone(), ("current",))
+            self.Settings.save(change)
+            self.env.cr.execute(
+                "SELECT key FROM ir_config_parameter WHERE key IN %s", ((SESSION, other_key),),
+            )
+            self.assertEqual(self.env.cr.fetchall(), [(other_key,)])
+
     def test_switches(self):
         self.Settings.save({"auto_dispatch": False})
         self.assertFalse(self.params.get_bool("odoo_agv.auto_dispatch", True))
@@ -208,9 +231,8 @@ class TestClientAnswers(TransactionCase):
         page.json.side_effect = ValueError("Expecting value")
         params = self.env["ir.config_parameter"].sudo()
         params.set_str("odoo_agv.rcs_url", "https://rcs.invalid")
-        params.set_str("odoo_agv.token", "t")
-        params.set_str("odoo_agv.token_expires", "9999999999")
         with (
+            patch.object(RcsClient, "_token", return_value="t"),
             patch("odoo.addons.odoo_agv.services.rcs_client.requests.request", return_value=page),
             self.assertRaises(RcsError) as caught,
         ):
@@ -231,11 +253,12 @@ class TestClientAnswers(TransactionCase):
 
         params = self.env["ir.config_parameter"].sudo()
         params.set_str("odoo_agv.rcs_url", "https://rcs.invalid")
-        params.set_str("odoo_agv.token", "t")
-        params.set_str("odoo_agv.token_expires", "9999999999")
         client = RcsClient(self.env)
-        with patch("odoo.addons.odoo_agv.services.rcs_client.requests.request",
-                   side_effect=requests.ConnectTimeout("timed out")) as call:
+        with (
+            patch.object(client, "_token", return_value="t"),
+            patch("odoo.addons.odoo_agv.services.rcs_client.requests.request",
+                  side_effect=requests.ConnectTimeout("timed out")) as call,
+        ):
             for name in ("a", "b", "c"):
                 with self.assertRaises(RcsError):
                     client.order_detail(name)

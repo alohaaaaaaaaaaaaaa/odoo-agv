@@ -8,6 +8,7 @@ from odoo.exceptions import AccessError, UserError
 from ..services.connection import Connection
 from ..services.engine import is_unreachable
 from ..services.rcs_client import RcsClient, RcsError
+from ..services.session import clear_session
 from .agv_task import TERMINAL, compact_time
 
 PREFIX = "odoo_agv."
@@ -117,6 +118,7 @@ class AgvSettings(models.AbstractModel):
         if changed_target:
             params.set_str(PREFIX + "changes_cursor", "")
         if changed_target or changed_account or password:
+            clear_session(self.env.cr, params)
             params.set_bool(PERMISSIONS_KEY, False)
             for key in ("token", "token_expires", "last_ok_at", "last_error"):
                 params.set_str(PREFIX + key, "")

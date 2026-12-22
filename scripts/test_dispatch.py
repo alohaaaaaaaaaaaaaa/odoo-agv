@@ -3,10 +3,12 @@
 import runpy
 import sys
 import unittest
-from contextlib import nullcontext
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from importlib import import_module
 from pathlib import Path
+from threading import Barrier, Lock
 from types import ModuleType
 from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch
@@ -112,7 +114,6 @@ class Env(dict):
         self["agv.location.map"] = NS(find_for=lambda loc_id, name: NS(
             rcs_location=name, load_operation="LOAD", unload_operation="UNLOAD"))
         self["ir.config_parameter"] = Params({
-            "odoo_agv.token": "cached", "odoo_agv.token_expires": "9999999999",
             "odoo_agv.rcs_url": "https://rcs.invalid/", "odoo_agv.site_code": "factory",
         })
 
@@ -123,6 +124,156 @@ class Env(dict):
         return text % (args or kwargs)
 
 
+class Authentication(unittest.TestCase):
+    """Exercise the HTTP client with multiple workers sharing one session."""
+
+    def setUp(self):
+        self.env = Env()
+        self.state = {}
+        self.lock = Lock()
+        self.post = Mock()
+        self.request = Mock()
+        for patcher in (
+            patch.object(client.SessionStore, "locked", self.locked),
+            patch.object(client.requests, "post", self.post, create=True),
+            patch.object(client.requests, "request", self.request, create=True),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    @contextmanager
+    def locked(self):
+        with self.lock:
+            yield self.state
+
+    def worker(self):
+        return client.RcsClient(self.env)
+
+    def pair(self, number):
+        return response({"access_token": f"a{number}", "refresh_token": f"r{number}", "expires_in": 900})
+
+    def expire(self):
+        self.state["expires_at"] = 0
+
+    def test_rotation_survives_new_clients_and_only_sends_the_current_refresh(self):
+        self.post.side_effect = [self.pair(i) for i in range(3)]
+        self.assertEqual(self.worker()._token(), "a0")
+        self.assertAlmostEqual(self.state["expires_at"] - client.time.time(), 840, delta=2)
+        self.assertEqual(self.worker()._token(), "a0")
+        for i in (1, 2):
+            self.expire()
+            self.assertEqual(self.worker()._token(), f"a{i}")
+        self.assertEqual([c.args[0] for c in self.post.call_args_list],
+                         [f"{API}/auth/login", f"{API}/auth/refresh", f"{API}/auth/refresh"])
+        for i, call in enumerate(self.post.call_args_list[1:]):
+            self.assertEqual(call.kwargs["json"], {"refresh_token": f"r{i}"})
+            self.assertFalse(call.kwargs["allow_redirects"])
+
+    def test_connection_check_reuses_session_and_rechecks_permissions(self):
+        self.post.return_value = self.pair(0)
+        self.request.side_effect = [
+            response([{"code": "factory"}]), response({"permissions": sorted(client.REQUIRED_PERMISSIONS)}),
+            response([]), response({}),
+            response([{"code": "factory"}]), response({"permissions": []}),
+        ]
+        with patch.object(client.requests, "get", return_value=response({"mode": "site"}), create=True), \
+             patch.object(client.RcsClient, "_healthy"):
+            self.assertTrue(self.worker().ping()["permissions_verified"])
+            with self.assertRaises(client.RcsError) as caught:
+                self.worker().ping()
+            self.assertEqual(caught.exception.kind, "permission")
+        self.assertEqual(self.post.call_count, 1)
+        self.assertEqual(self.request.call_count, 6)
+
+    def test_invalid_refresh_logs_in_once_and_old_servers_without_refresh_still_work(self):
+        self.post.side_effect = [self.pair(0), response({}, 401), response({"access_token": "legacy"}), self.pair(2)]
+        self.assertEqual(self.worker()._token(), "a0")
+        self.expire()
+        self.assertEqual(self.worker()._token(), "legacy")
+        self.assertEqual(self.state["refresh_token"], "")
+        self.expire()
+        self.assertEqual(self.worker()._token(), "a2")
+        self.assertEqual([c.args[0].split("/")[-1] for c in self.post.call_args_list],
+                         ["login", "refresh", "login", "login"])
+
+    def test_rejected_access_retries_same_request_once_and_late_401_reuses_new_pair(self):
+        self.post.side_effect = [self.pair(0), self.pair(1)]
+        self.request.side_effect = [response({}, 401), detail("CREATED")]
+        self.worker().create_order(ORDER, ROUTE, idempotency_key=ORDER)
+        first, retry = self.request.call_args_list
+        self.assertEqual(first.kwargs["json"], retry.kwargs["json"])
+        self.assertEqual(first.kwargs["headers"]["Authorization"], "Bearer a0")
+        self.assertEqual(retry.kwargs["headers"]["Authorization"], "Bearer a1")
+        self.assertEqual(self.worker()._token(rejected="a0"), "a1")
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_no_refresh_on_forbidden_and_no_unbounded_401_loop(self):
+        self.post.side_effect = [self.pair(0), self.pair(1)]
+        self.request.side_effect = [response({}, code) for code in (403, 401, 401)]
+        for status in (403, 401):
+            with self.assertRaises(client.RcsError) as caught:
+                self.worker().vehicles()
+            self.assertEqual(caught.exception.kind, f"http_{status}")
+        self.assertEqual(self.request.call_count, 3)
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_lost_reply_cannot_replay_refresh_or_cause_a_login_storm(self):
+        for failure in (TimeoutError("secret"), response({}, 503), response({}, 429),
+                        response({"access_token": "a1", "refresh_token": "r0"}), response([])):
+            with self.subTest(failure=failure):
+                self.state.clear()
+                self.post.reset_mock()
+                self.post.side_effect = [self.pair(0), failure, self.pair(2)]
+                self.worker()._token()
+                self.expire()
+                for _ in range(3):
+                    with self.assertRaises(client.RcsError) as caught:
+                        self.worker().vehicles()
+                    self.assertEqual(caught.exception.kind, "login")
+                    self.assertNotIn("secret", str(caught.exception))
+                self.request.assert_not_called()
+                self.assertEqual(self.post.call_count, 2)
+                self.assertNotIn("refresh_token", self.state)
+                self.state["retry_after"] = 0
+                self.assertEqual(self.worker()._token(), "a2")
+                self.assertEqual(self.post.call_args.args, (f"{API}/auth/login",))
+
+    def test_workers_share_one_exchange_and_interrupted_claim_never_reuses_old_token(self):
+        def exchange(url, **kwargs):
+            self.assertNotIn("refresh_token", self.state)
+            self.assertIn("owner", self.state)
+            client.time.sleep(0.025)
+            return self.pair(self.post.call_count)
+
+        self.post.side_effect = exchange
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for n in (1, 2):
+                barrier = Barrier(6)
+                def get_token(_, gate=barrier):
+                    gate.wait(timeout=3)
+                    return self.worker()._token()
+                self.assertEqual(list(pool.map(get_token, range(6))), [f"a{n}"] * 6)
+                self.assertEqual(self.post.call_count, n)
+                self.expire()
+        self.post.side_effect = [SystemExit(), self.pair(4)]
+        with self.assertRaises(SystemExit):
+            self.worker()._token()
+        self.assertNotIn("refresh_token", self.state)
+        self.state["busy_until"] = 0
+        self.assertEqual(self.worker()._token(), "a4")
+        self.assertEqual(self.post.call_args.args, (f"{API}/auth/login",))
+
+    def test_late_response_after_configuration_change_does_not_replace_new_session(self):
+        def switch(*args, **kwargs):
+            self.state.clear()
+            self.state.update(owner="other", busy_until=123)
+            return self.pair(1)
+        self.post.side_effect = switch
+        with self.assertRaises(client.RcsError):
+            self.worker()._token()
+        self.assertEqual(self.state, {"owner": "other", "busy_until": 123})
+
+
 class Dispatch(unittest.TestCase):
     def setUp(self):
         self.env = Env()
@@ -130,6 +281,9 @@ class Dispatch(unittest.TestCase):
         self.params = self.env["ir.config_parameter"]
         self.post_stock = self.task.picking_id._post_agv_move
         self.service = engine.TaskEngine(self.env)
+        token = patch.object(client.RcsClient, "_token", return_value="cached")
+        token.start()
+        self.addCleanup(token.stop)
         http = patch.object(client.requests, "request", create=True)
         self.request = http.start()
         self.addCleanup(http.stop)
